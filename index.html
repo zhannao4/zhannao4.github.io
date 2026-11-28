@@ -1,1 +1,76 @@
-hello
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>zhannao4</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #050505; font-family: 'Segoe UI', sans-serif; }
+        #canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .content { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; text-align: center; width: 90%; max-width: 800px; }
+        h1 { font-size: 4.5rem; margin: 0; background: linear-gradient(90deg, #00dbde 0%, #fc00ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradient 3s ease infinite; background-size: 200%; letter-spacing: 5px; }
+        p { font-size: 1.5rem; margin-top: 20px; color: #a0a0a0; letter-spacing: 2px; min-height: 2em;}
+        .btn { display: inline-block; margin-top: 40px; padding: 15px 45px; border: 2px solid #00dbde; color: #00dbde; text-decoration: none; border-radius: 50px; font-weight: bold; transition: all 0.3s ease; background: transparent; cursor: pointer; }
+        .btn:hover { background: #00dbde; color: #000; box-shadow: 0 0 25px #00dbde; transform: scale(1.1); }
+        @keyframes gradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .cursor { border-right: 3px solid #00dbde; animation: blink 0.75s step-end infinite; }
+        @keyframes blink { from, to { border-color: transparent } 50% { border-color: #00dbde } }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="content">
+        <h1>HELLO</h1>
+        <p id="typewriter"></p>
+        <a href="https://github.com/zhannao4" target="_blank" class="btn">我的 GitHub</a>
+    </div>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+        class Particle {
+            constructor() { this.x = Math.random() * width; this.y = Math.random() * height; this.vx = (Math.random() - 0.5) * 1.5; this.vy = (Math.random() - 0.5) * 1.5; this.radius = Math.random() * 2; }
+            update() { this.x += this.vx; this.y += this.vy; if (this.x < 0 || this.x > width) this.vx *= -1; if (this.y < 0 || this.y > height) this.vy *= -1; }
+            draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0, 219, 222, 0.8)'; ctx.fill(); }
+        }
+        for (let i = 0; i < 150; i++) particles.push(new Particle());
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 219, 222, ${1 - dist / 120})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+        const text = "一个15岁极客的赛博空间。";
+        const el = document.getElementById("typewriter");
+        let i = 0;
+        function type() {
+            if (i < text.length) {
+                el.innerHTML = text.slice(0, i + 1) + '<span class="cursor"></span>';
+                i++;
+                setTimeout(type, 150);
+            }
+        }
+        setTimeout(type, 1000);
+    </script>
+</body>
+</html>
