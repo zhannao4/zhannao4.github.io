@@ -1,485 +1,88 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>占脑</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', -apple-system, sans-serif; user-select: none; }
-        body { 
-            height: 100vh; overflow: hidden; 
-            background: linear-gradient(-45deg, #0f0c29, #302b63, #8a2387, #24243e);
-            background-size: 400% 400%;
-            animation: bgAnim 10s ease infinite;
-        }
-        @keyframes bgAnim { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-        
-        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-        
-        .page-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; overflow: hidden; }
-        .page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-bottom: 90px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
-        .page.active { opacity: 1; pointer-events: auto; }
-        
-        /* 正常标题 */
-        h1 { 
-            font-size: 1.8rem; color: #fff; 
-            text-shadow: 0 0 10px #00f, 0 0 20px #0ff, 0 0 40px #0ff; 
-            letter-spacing: 2px; animation: textGlow 2s ease-in-out infinite alternate; 
-            text-align: center; line-height: 1.4; padding: 0 15px; word-break: break-all;
-        }
-        @keyframes textGlow { from { text-shadow: 0 0 10px #00f, 0 0 20px #0ff; } to { text-shadow: 0 0 20px #0ff, 0 0 40px #0ff, 0 0 60px #0ff; } }
-
-        /* 外挂特效 */
-        .hacked-title {
-            font-size: 2.8rem !important;
-            animation: shakeText 0.3s infinite, rainbowGlow 1.5s infinite linear !important;
-        }
-        @keyframes shakeText {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            25% { transform: translateY(-15px) rotate(-5deg); }
-            75% { transform: translateY(15px) rotate(5deg); }
-        }
-        @keyframes rainbowGlow {
-            0% { color: #ff0000; text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000; }
-            20% { color: #ffff00; text-shadow: 0 0 20px #ffff00, 0 0 40px #ffff00; }
-            40% { color: #00ff00; text-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00; }
-            60% { color: #00ffff; text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff; }
-            80% { color: #0000ff; text-shadow: 0 0 20px #0000ff, 0 0 40px #0000ff; }
-            100% { color: #ff00ff; text-shadow: 0 0 20px #ff00ff, 0 0 40px #ff00ff; }
-        }
-
-        /* 弹窗 */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 9999; }
-        .modal-content { background: rgba(20, 20, 30, 0.95); border: 1px solid #00ffff; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 0 30px rgba(0, 255, 255, 0.4); width: 80%; max-width: 300px; }
-        .modal-content p { color: #fff; margin-bottom: 20px; font-size: 1.1rem; letter-spacing: 2px; }
-        .modal-content input { background: transparent; border: none; border-bottom: 2px solid #00ffff; color: #00ffff; padding: 10px; font-size: 1.2rem; text-align: center; outline: none; width: 80%; margin-bottom: 25px; letter-spacing: 5px;}
-        .modal-content button { background: #00ffff; border: none; padding: 10px 25px; border-radius: 20px; color: #000; font-weight: bold; cursor: pointer; margin: 0 10px; font-size: 1rem; }
-        .modal-content button.cancel { background: transparent; color: #aaa; border: 1px solid #aaa; }
-
-        /* 导航栏 */
-        .glass-nav { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); display: flex; gap: 0; padding: 5px 10px; background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 50px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5); z-index: 100; max-width: 95vw; overflow-x: auto; }
-        .glass-nav::-webkit-scrollbar { display: none; }
-        .nav-btn { background: transparent; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 14px; border-radius: 40px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; min-width: 60px; }
-        .nav-btn svg { width: 22px; height: 22px; stroke: rgba(255, 255, 255, 0.5); fill: rgba(255, 255, 255, 0.5); transition: all 0.2s ease; }
-        .nav-btn .text { font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); transition: all 0.2s ease; }
-        .nav-btn.active { background: rgba(255, 255, 255, 0.15); }
-        .nav-btn.active svg { stroke: #00ffff; fill: #00ffff; filter: drop-shadow(0 0 5px #00ffff); }
-        .nav-btn.active .text { color: #00ffff; text-shadow: 0 0 5px #00ffff; font-weight: bold; }
-        
-        .game-container { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-        .score-board { color: #fff; font-size: 1.1rem; letter-spacing: 1px; text-shadow: 0 0 5px #0ff; text-align: center; margin-bottom: 5px; }
-        .score-board span { color: #ff0055; font-weight: bold; }
-        
-        #snakeCanvas, #jumpCanvas, #planeCanvas { background: rgba(0, 0, 0, 0.5); border: 2px solid rgba(0, 255, 255, 0.4); border-radius: 15px; box-shadow: 0 0 20px rgba(0, 255, 255, 0.3); touch-action: none; max-width: 92vw; max-height: 48vh; }
-        
-        .controls { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 50px); gap: 8px; margin-top: 5px;}
-        .ctrl-btn { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px; color: white; font-size: 1.2rem; display: flex; justify-content: center; align-items: center; cursor: pointer; }
-        .ctrl-btn:active { background: rgba(0, 255, 255, 0.4); transform: scale(0.9); }
-        .ctrl-up { grid-column: 2; } .ctrl-left { grid-column: 1; grid-row: 2; } .ctrl-down { grid-column: 2; grid-row: 2; } .ctrl-right { grid-column: 3; grid-row: 2; }
-
-        #minesweeperGrid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; background: rgba(0, 255, 255, 0.2); padding: 5px; border-radius: 10px; box-shadow: 0 0 20px rgba(0, 255, 255, 0.3); }
-        .mine-cell { width: 9vw; height: 9vw; max-width: 32px; max-height: 32px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1rem; color: #fff; cursor: pointer; }
-        .mine-cell.revealed { background: rgba(0, 0, 0, 0.6); }
-        .mine-cell.flagged { background: rgba(255, 0, 85, 0.5); }
-        .mine-cell.mine { background: rgba(255, 0, 0, 0.7); }
-        .mine-cell.cheat-show { box-shadow: inset 0 0 10px #ff0000; background: rgba(255, 0, 0, 0.2); }
-        .c1 { color: #00ffff; } .c2 { color: #00ff00; } .c3 { color: #ff0000; } .c4 { color: #0000ff; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>占脑</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{height:100vh;overflow:hidden;background:linear-gradient(-45deg,#0f0c29,#302b63,#8a2387,#24243e);background-size:400% 400%;animation:bg 10s infinite}
+@keyframes bg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.page{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:80px;opacity:0;pointer-events:none;transition:.3s}
+.page.active{opacity:1;pointer-events:auto}
+h1{font-size:1.8rem;color:#fff;text-shadow:0 0 20px #0ff;text-align:center;padding:0 15px}
+.hacked{font-size:2.5rem!important;animation:shake .3s infinite,rainbow 1.5s infinite linear!important}
+@keyframes shake{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-15px) rotate(-5deg)}75%{transform:translateY(15px) rotate(5deg)}}
+@keyframes rainbow{0%{color:#f00;text-shadow:0 0 20px #f00}20%{color:#ff0;text-shadow:0 0 20px #ff0}40%{color:#0f0;text-shadow:0 0 20px #0f0}60%{color:#0ff;text-shadow:0 0 20px #0ff}80%{color:#00f;text-shadow:0 0 20px #00f}100%{color:#f0f;text-shadow:0 0 20px #f0f}}
+#modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);display:none;justify-content:center;align-items:center;z-index:999}
+.m-box{background:#1a1a2e;border:1px solid #0ff;padding:20px;border-radius:15px;text-align:center;width:80%}
+.m-box p{color:#fff;margin-bottom:15px}
+.m-box input{background:none;border:none;border-bottom:2px solid #0ff;color:#0ff;padding:5px;font-size:1.2rem;outline:none;text-align:center;width:80%;margin-bottom:15px}
+.m-box button{background:#0ff;border:none;padding:8px 15px;border-radius:15px;font-weight:bold;margin:0 5px}
+nav{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:flex;background:rgba(20,20,20,.6);border:1px solid rgba(255,255,255,.1);border-radius:50px;padding:5px 10px;z-index:100}
+.nav-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:30px;color:rgba(255,255,255,.5);font-size:.75rem}
+.nav-btn.active{background:rgba(255,255,255,.15);color:#0ff;text-shadow:0 0 5px #0ff}
+.nav-btn .icon{font-size:1.2rem;margin-bottom:2px}
+.game-box{display:flex;flex-direction:column;align-items:center;gap:10px}
+.score{color:#fff;font-size:1.1rem;text-shadow:0 0 5px #0ff}
+.score span{color:#f05}
+canvas{background:rgba(0,0,0,.5);border:2px solid rgba(0,255,255,.4);border-radius:15px;touch-action:none;max-width:90vw;max-height:48vh}
+.controls{display:grid;grid-template-columns:repeat(3,50px);gap:5px}
+.ctrl-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:10px;color:#fff;height:50px;display:flex;justify-content:center;align-items:center;font-size:1.2rem}
+.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
+#mineGrid{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;background:rgba(0,255,255,.2);padding:5px;border-radius:10px}
+.cell{width:9vw;height:9vw;max-width:32px;max-height:32px;background:rgba(255,255,255,.1);display:flex;justify-content:center;align-items:center;font-weight:bold;font-size:1rem;color:#fff;border-radius:3px}
+.cell.rev{background:rgba(0,0,0,.6)}.cell.flag{background:rgba(255,0,85,.5)}.cell.mine{background:rgba(255,0,0,.7)}.cell.cheat{box-shadow:inset 0 0 10px #f00;background:rgba(255,0,0,.2)}
+.c1{color:#0ff}.c2{color:#0f0}.c3{color:#f00}.c4{color:#00f}
+</style>
 </head>
 <body>
-    <canvas id="bg-canvas"></canvas>
+<div id="home" class="page active"><h1 id="title" onclick="tap()">占脑 × deepseek 联合开发</h1></div>
+<div id="snake" class="page"><div class="score">得分: <span id="sScore">0</span> | 最高: <span id="sHigh">0</span></div><div class="game-box"><canvas id="sCanvas" width="300" height="300"></canvas><div class="controls"><button class="ctrl-btn up" onclick="sDir('up')">↑</button><button class="ctrl-btn left" onclick="sDir('left')">←</button><button class="ctrl-btn down" onclick="sDir('down')">↓</button><button class="ctrl-btn right" onclick="sDir('right')">→</button></div></div></div>
+<div id="jump" class="page"><div class="score">得分: <span id="jScore">0</span> | 最高: <span id="jHigh">0</span></div><div class="game-box"><canvas id="jCanvas" width="300" height="320"></canvas><div style="color:#aaa;font-size:.8rem">按住蓄力，松手跳跃</div></div></div>
+<div id="plane" class="page"><div class="score">得分: <span id="pScore">0</span> | 最高: <span id="pHigh">0</span></div><div class="game-box"><canvas id="pCanvas" width="300" height="400"></canvas><div style="color:#aaa;font-size:.8rem">按住屏幕拖动飞机</div></div></div>
+<div id="mine" class="page"><div class="score">剩余雷数: <span id="mCount">10</span></div><div id="mineGrid"></div><div style="color:#aaa;font-size:.8rem;margin-top:10px">点击翻开 / 长按插旗</div></div>
+<div id="modal"><div class="m-box"><p>请输入密钥</p><input id="code" type="text" placeholder="···"><div><button onclick="document.getElementById('modal').style.display='none'">取消</button><button onclick="check()">解锁</button></div></div></div>
+<nav id="nav"><button class="nav-btn active" onclick="go(0)"><span class="icon">🏠</span>主页</button><button class="nav-btn" onclick="go(1)"><span class="icon">🐍</span>贪吃蛇</button><button class="nav-btn" onclick="go(2)"><span class="icon">🦘</span>跳一跳</button><button class="nav-btn" onclick="go(3)"><span class="icon">✈️</span>打飞机</button><button class="nav-btn" onclick="go(4)"><span class="icon">💣</span>扫雷</button></nav>
 
-    <div class="page-container">
-        <div id="page-home" class="page active">
-            <!-- 直接绑定点击事件触发外挂入口 -->
-            <h1 id="mainTitle" onclick="countClick()">占脑 × deepseek 联合开发</h1>
-        </div>
-        <div id="page-snake" class="page">
-            <div class="score-board">得分: <span id="snakeScore">0</span> | 最高: <span id="snakeHigh">0</span></div>
-            <div class="game-container">
-                <canvas id="snakeCanvas" width="300" height="300"></canvas>
-                <div class="controls">
-                    <button class="ctrl-btn ctrl-up" onclick="snakeDir('up')">↑</button>
-                    <button class="ctrl-btn ctrl-left" onclick="snakeDir('left')">←</button>
-                    <button class="ctrl-btn ctrl-down" onclick="snakeDir('down')">↓</button>
-                    <button class="ctrl-btn ctrl-right" onclick="snakeDir('right')">→</button>
-                </div>
-            </div>
-        </div>
-        <div id="page-jump" class="page">
-            <div class="score-board">得分: <span id="jumpScore">0</span> | 最高: <span id="jumpHigh">0</span></div>
-            <div class="game-container">
-                <canvas id="jumpCanvas" width="300" height="320"></canvas>
-                <div style="color:#a0a0a0; font-size: 0.8rem;">按住蓄力，松手跳跃</div>
-            </div>
-        </div>
-        <div id="page-plane" class="page">
-            <div class="score-board">得分: <span id="planeScore">0</span> | 最高: <span id="planeHigh">0</span></div>
-            <div class="game-container">
-                <canvas id="planeCanvas" width="300" height="400"></canvas>
-                <div style="color:#a0a0a0; font-size: 0.8rem;">手指按住屏幕拖动飞机</div>
-            </div>
-        </div>
-        <div id="page-mine" class="page">
-            <div class="score-board">剩余雷数: <span id="mineCount">10</span></div>
-            <div id="minesweeperGrid"></div>
-            <div style="color:#a0a0a0; font-size: 0.8rem; margin-top: 10px;">点击翻开 / 长按插旗</div>
-        </div>
-    </div>
+<script>
+let cheat=false,clicks=0,timer,cur=0,pages=document.querySelectorAll('.page'),btns=document.querySelectorAll('.nav-btn'),ints={s:null,p:null};
 
-    <div id="cheatModal" class="modal-overlay">
-        <div class="modal-content">
-            <p>请输入外挂密钥</p>
-            <input type="text" id="secretCode" placeholder="···">
-            <div>
-                <button class="cancel" onclick="closeModal()">取消</button>
-                <button onclick="verifyCode()">解锁</button>
-            </div>
-        </div>
-    </div>
+function tap(){clicks++;clearTimeout(timer);timer=setTimeout(()=>clicks=0,1000);if(clicks===5){clicks=0;document.getElementById('code').value='';document.getElementById('modal').style.display='flex'}}
+function check(){if(document.getElementById('code').value==='123'){cheat=true;document.getElementById('modal').style.display='none';document.getElementById('title').classList.add('hacked');alert('外挂已激活');if(cur===4)initMine()}else alert('错误')}
+function go(i){if(i===cur||i<0||i>4)return;pages.forEach(p=>p.classList.remove('active'));btns.forEach(b=>b.classList.remove('active'));pages[i].classList.add('active');btns[i].classList.add('active');clearInterval(ints.s);clearInterval(ints.p);cur=i;if(i===1)startS();else if(i===2)initJ();else if(i===3)startP();else if(i===4)initMine()}
+let nX=0;document.getElementById('nav').addEventListener('touchstart',e=>nX=e.touches[0].clientX,{passive:true});document.getElementById('nav').addEventListener('touchend',e=>{let d=nX-e.changedTouches[0].clientX;if(d>50)go(cur+1);else if(d<-50)go(cur-1)},{passive:true});
 
-    <nav class="glass-nav" id="glassNav">
-        <button class="nav-btn active" onclick="switchPage(0)"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span class="text">主页</span></button>
-        <button class="nav-btn" onclick="switchPage(1)"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8" cy="8" r="2" fill="currentColor"></circle><circle cx="16" cy="16" r="2" fill="currentColor"></circle></svg><span class="text">贪吃蛇</span></button>
-        <button class="nav-btn" onclick="switchPage(2)"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M12 19V5M5 12l7-7 7 7"></path></svg><span class="text">跳一跳</span></button>
-        <button class="nav-btn" onclick="switchPage(3)"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg><span class="text">打飞机</span></button>
-        <button class="nav-btn" onclick="switchPage(4)"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><circle cx="12" cy="12" r="8" fill="currentColor"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg><span class="text">扫雷</span></button>
-    </nav>
+// 贪吃蛇
+let sCtx=document.getElementById('sCanvas').getContext('2d'),gs=15,tc=20,snk,f,dx,dy,sc,sp,hi=localStorage.getItem('sHi')||0,ov=false;document.getElementById('sHigh').innerText=hi;
+function startS(){snk=[{x:10,y:10}];dx=1;dy=0;sc=0;sp=150;ov=false;document.getElementById('sScore').innerText=0;f=rf();clearInterval(ints.s);ints.s=setInterval(drawS,sp)}
+function drawS(){let h={x:snk[0].x+dx,y:snk[0].y+dy};if(h.x<0)h.x=tc-1;if(h.x>=tc)h.x=0;if(h.y<0)h.y=tc-1;if(h.y>=tc)h.y=0;if(!cheat){for(let i=0;i<snk.length;i++)if(h.x===snk[i].x&&h.y===snk[i].y)return sOver()}snk.unshift(h);if(h.x===f.x&&h.y===f.y){sc+=cheat?50:10;document.getElementById('sScore').innerText=sc;if(sc>hi){hi=sc;localStorage.setItem('sHi',hi);document.getElementById('sHigh').innerText=hi}f=rf();if(sp>50){sp-=5;clearInterval(ints.s);ints.s=setInterval(drawS,sp)}}else snk.pop();sCtx.fillStyle='rgba(0,0,0,.7)';sCtx.fillRect(0,0,300,300);sCtx.fillStyle='#f05';sCtx.beginPath();sCtx.arc(f.x*gs+7.5,f.y*gs+7.5,5,0,7);sCtx.fill();sCtx.shadowBlur=8;sCtx.shadowColor=cheat?'#ff0':'#0ff';snk.forEach((p,i)=>{sCtx.fillStyle=i===0?'#fff':(cheat?'#ff0':'#0ff');sCtx.beginPath();sCtx.roundRect(p.x*gs+1,p.y*gs+1,gs-2,gs-2,4);sCtx.fill()});sCtx.shadowBlur=0}
+function rf(){return{x:Math.floor(Math.random()*tc),y:Math.floor(Math.random()*tc)}}
+function sDir(d){if(ov){startS();return}if(d==='up'&&dy===0){dx=0;dy=-1}if(d==='down'&&dy===0){dx=0;dy=1}if(d==='left'&&dx===0){dx=-1;dy=0}if(d==='right'&&dx===0){dx=1;dy=0}}
+function sOver(){clearInterval(ints.s);ov=true;sCtx.fillStyle='rgba(0,0,0,.8)';sCtx.fillRect(0,0,300,300);sCtx.fillStyle='#fff';sCtx.font='24px sans-serif';sCtx.textAlign='center';sCtx.fillText('游戏结束',150,130);sCtx.font='16px sans-serif';sCtx.fillStyle='#0ff';sCtx.fillText('点方向键重开',150,170)}
 
-    <script>
-        // ================= 隐秘入口与外挂特效 =================
-        let isCheatMode = false;
-        let clickCount = 0;
-        let clickTimer;
+// 跳一跳
+let jCtx=document.getElementById('jCanvas').getContext('2d'),jSc=0,jHi=localStorage.getItem('jHi')||0,pl,pfs,ij,jf,cs,cam;document.getElementById('jHigh').innerText=jHi;
+function initJ(){jSc=0;document.getElementById('jScore').innerText=0;pl={x:50,y:250,w:20,h:20};pfs=[{x:0,y:270,w:100},{x:200,y:270,w:80}];ij=false;jf=0;cs=0;cam=0;drawJ()}
+function drawJ(){jCtx.clearRect(0,0,300,320);jCtx.save();jCtx.translate(-cam,0);jCtx.fillStyle='#302b63';jCtx.shadowBlur=10;jCtx.shadowColor='#0ff';pfs.forEach(p=>{jCtx.beginPath();jCtx.roundRect(p.x,p.y,p.w,20,8);jCtx.fill()});jCtx.fillStyle='#fff';jCtx.shadowColor='#f0f';jCtx.beginPath();jCtx.roundRect(pl.x,pl.y,pl.w,pl.h,4);jCtx.fill();if(!ij&&cs>0){let pw=Math.min((Date.now()-cs)/10,100);jCtx.fillStyle='#f05';jCtx.fillRect(pl.x,pl.y-10,pw/2,5)}jCtx.restore();if(cur===2)requestAnimationFrame(drawJ)}
+document.getElementById('jCanvas').addEventListener('touchstart',e=>{e.preventDefault();cs=Date.now()},{passive:false});document.getElementById('jCanvas').addEventListener('touchend',e=>{e.preventDefault();if(ij||cs===0)return;jf=Math.min((Date.now()-cs)/10,100);cs=0;jumpP()},{passive:false});
+function jumpP(){ij=true;let d=jf*3,sx=pl.x,ex=pl.x+d;let iv=setInterval(()=>{pl.x+=3;pl.y=250-Math.sin(((pl.x-sx)/d)*Math.PI)*120;if(pl.x>=ex){clearInterval(iv);pl.x=ex;pl.y=250;checkL()}},16)}
+function checkL(){let ok=false;pfs.forEach(p=>{if(pl.x+pl.w>p.x&&pl.x<p.x+p.w){ok=true;jSc++;document.getElementById('jScore').innerText=jSc;if(jSc>jHi){jHi=jSc;localStorage.setItem('jHi',jHi);document.getElementById('jHigh').innerText=jHi}let l=pfs[pfs.length-1];pfs.push({x:l.x+l.w+Math.random()*80+50,y:270,w:Math.random()*60+50});if(pfs.length>3){cam=pfs[0].x;pfs.shift()}}});if(!ok){if(cheat)pfs.push({x:pl.x-20,y:270,w:60});else{alert('跳过了！得分:'+jSc);initJ()}}ij=false}
 
-        // 纯点击事件，绝不卡死
-        window.countClick = function() {
-            clickCount++;
-            clearTimeout(clickTimer);
-            clickTimer = setTimeout(() => { clickCount = 0; }, 1000); // 1秒内不点重置
+// 打飞机
+let pCtx=document.getElementById('pCanvas').getContext('2d'),pSc=0,pHi=localStorage.getItem('pHi')||0,mp,bl,en;document.getElementById('pHigh').innerText=pHi;
+function startP(){pSc=0;document.getElementById('pScore').innerText=0;mp={x:135,y:350,w:30,h:30};bl=[];en=[];clearInterval(ints.p);ints.p=setInterval(updP,16)}
+document.getElementById('pCanvas').addEventListener('touchmove',e=>{e.preventDefault();let r=e.target.getBoundingClientRect();mp.x=e.touches[0].clientX-r.left-mp.w/2;if(mp.x<0)mp.x=0;if(mp.x>270)mp.x=270},{passive:false});
+function updP(){pCtx.fillStyle='rgba(0,0,0,.6)';pCtx.fillRect(0,0,300,400);if(Math.random()<.2){bl.push({x:mp.x+13,y:mp.y,w:4,h:10});if(cheat){bl.push({x:mp.x+5,y:mp.y+10,w:4,h:10});bl.push({x:mp.x+21,y:mp.y+10,w:4,h:10})}}pCtx.fillStyle='#0ff';for(let i=bl.length-1;i>=0;i--){bl[i].y-=8;pCtx.fillRect(bl[i].x,bl[i].y,4,10);if(bl[i].y<0)bl.splice(i,1)}if(Math.random()<.03)en.push({x:Math.random()*270,y:-30,s:Math.random()*2+2});pCtx.fillStyle='#f05';for(let i=en.length-1;i>=0;i--){en[i].y+=en[i].s;pCtx.beginPath();pCtx.moveTo(en[i].x+15,en[i].y);pCtx.lineTo(en[i].x,en[i].y+30);pCtx.lineTo(en[i].x+30,en[i].y+30);pCtx.fill();for(let j=bl.length-1;j>=0;j--){if(bl[j].x<en[i].x+30&&bl[j].x+4>en[i].x&&bl[j].y<en[i].y+30&&bl[j].y+10>en[i].y){en.splice(i,1);bl.splice(j,1);pSc+=10;document.getElementById('pScore').innerText=pSc;if(pSc>pHi){pHi=pSc;localStorage.setItem('pHi',pHi);document.getElementById('pHigh').innerText=pHi}break}}if(en[i]&&(en[i].y>400||(mp.x<en[i].x+30&&mp.x+30>en[i].x&&mp.y<en[i].y+30&&mp.y+30>en[i].y))){if(en[i].y>400)en.splice(i,1);else{if(cheat)en.splice(i,1);else return pOver()}}}pCtx.fillStyle=cheat?'#ff0':'#fff';pCtx.beginPath();pCtx.moveTo(mp.x+15,mp.y);pCtx.lineTo(mp.x,mp.y+30);pCtx.lineTo(mp.x+30,mp.y+30);pCtx.fill()}
+function pOver(){clearInterval(ints.p);pCtx.fillStyle='rgba(0,0,0,.8)';pCtx.fillRect(0,0,300,400);pCtx.fillStyle='#fff';pCtx.font='24px sans-serif';pCtx.textAlign='center';pCtx.fillText('坠毁',150,180);pCtx.font='16px sans-serif';pCtx.fillStyle='#0ff';pCtx.fillText('点击重开',150,220);document.getElementById('pCanvas').addEventListener('touchstart',()=>{if(cur===3)startP()},{once:true})}
 
-            if (clickCount === 5) {
-                clickCount = 0;
-                document.getElementById('secretCode').value = '';
-                document.getElementById('cheatModal').style.display = 'flex';
-            }
-        };
-
-        window.closeModal = function() {
-            document.getElementById('cheatModal').style.display = 'none';
-        };
-
-        window.verifyCode = function() {
-            let code = document.getElementById('secretCode').value;
-            if (code === '123') {
-                isCheatMode = true;
-                closeModal();
-                document.getElementById('mainTitle').classList.add('hacked-title');
-                alert("外挂模式已激活！");
-                if (currentPage === 4) initMine(); // 刷新透视
-            } else {
-                alert('密钥错误！');
-            }
-        };
-
-        // ================= 背景流星 =================
-        const bgCanvas = document.getElementById('bg-canvas');
-        const bgCtx = bgCanvas.getContext('2d');
-        let w, h;
-        function resizeBg() { w = bgCanvas.width = window.innerWidth; h = bgCanvas.height = window.innerHeight; }
-        window.addEventListener('resize', resizeBg); resizeBg();
-        const meteors = [];
-        for (let i = 0; i < 15; i++) { meteors.push({ x: Math.random() * w, y: Math.random() * h, len: Math.random() * 120 + 50, speed: Math.random() * 12 + 6, angle: Math.PI / 4, alpha: Math.random() * 0.8 + 0.2 }); }
-        function drawBg() {
-            bgCtx.clearRect(0, 0, w, h);
-            meteors.forEach(m => {
-                bgCtx.beginPath(); let endX = m.x - m.len * Math.cos(m.angle); let endY = m.y - m.len * Math.sin(m.angle);
-                let grad = bgCtx.createLinearGradient(m.x, m.y, endX, endY); grad.addColorStop(0, `rgba(0, 255, 255, ${m.alpha})`); grad.addColorStop(1, 'rgba(0, 255, 255, 0)');
-                bgCtx.strokeStyle = grad; bgCtx.lineWidth = 2; bgCtx.moveTo(m.x, m.y); bgCtx.lineTo(endX, endY); bgCtx.stroke();
-                m.x += m.speed * Math.cos(m.angle); m.y += m.speed * Math.sin(m.angle);
-                if (m.x > w || m.y > h) { m.x = Math.random() * w - w / 2; m.y = -50; }
-            });
-            requestAnimationFrame(drawBg);
-        }
-        drawBg();
-
-        // ================= 页面切换与最稳妥的滑动 =================
-        let currentPage = 0;
-        const pages = document.querySelectorAll('.page');
-        const navBtns = document.querySelectorAll('.nav-btn');
-        let pageIntervals = { snake: null, plane: null };
-
-        window.switchPage = function(index) {
-            if (index < 0 || index > 4 || index === currentPage) return;
-            pages.forEach(p => p.classList.remove('active'));
-            navBtns.forEach(b => b.classList.remove('active'));
-            pages[index].classList.add('active');
-            navBtns[index].classList.add('active');
-            
-            clearInterval(pageIntervals.snake); clearInterval(pageIntervals.plane);
-            currentPage = index;
-            if (index === 1) startSnake();
-            else if (index === 2) initJump();
-            else if (index === 3) startPlane();
-            else if (index === 4) initMine();
-        }
-
-        // 滑动判定放在导航栏上，通过距离判定，绝不会影响点击
-        const glassNav = document.getElementById('glassNav');
-        let navTouchX = 0;
-        glassNav.addEventListener('touchstart', e => { navTouchX = e.touches[0].clientX; }, {passive: true});
-        glassNav.addEventListener('touchend', e => {
-            let deltaX = navTouchX - e.changedTouches[0].clientX;
-            if (deltaX > 50) switchPage(currentPage + 1);
-            else if (deltaX < -50) switchPage(currentPage - 1);
-        }, {passive: true});
-
-        // ================= 2. 贪吃蛇 =================
-        const snakeCanvas = document.getElementById('snakeCanvas');
-        const sCtx = snakeCanvas.getContext('2d');
-        const gridSize = 15, tileCount = snakeCanvas.width / gridSize;
-        let snake, food, dx, dy, score, speed;
-        let snakeHigh = localStorage.getItem('snakeHigh') || 0;
-        document.getElementById('snakeHigh').innerText = snakeHigh;
-        let resetSnakeFlag = false;
-
-        function startSnake() {
-            snake = [{ x: 10, y: 10 }]; dx = 1; dy = 0; score = 0; speed = 150; resetSnakeFlag = false;
-            document.getElementById('snakeScore').innerText = score; food = getRandomFood();
-            clearInterval(pageIntervals.snake); pageIntervals.snake = setInterval(drawSnake, speed);
-        }
-        function drawSnake() {
-            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
-            if (head.x < 0) head.x = tileCount - 1; else if (head.x >= tileCount) head.x = 0;
-            if (head.y < 0) head.y = tileCount - 1; else if (head.y >= tileCount) head.y = 0;
-            
-            if (!isCheatMode) {
-                for (let i = 0; i < snake.length; i++) { if (head.x === snake[i].x && head.y === snake[i].y) return snakeOver(); }
-            }
-            
-            snake.unshift(head);
-            if (head.x === food.x && head.y === food.y) {
-                score += isCheatMode ? 50 : 10;
-                document.getElementById('snakeScore').innerText = score;
-                if (score > snakeHigh) { snakeHigh = score; localStorage.setItem('snakeHigh', snakeHigh); document.getElementById('snakeHigh').innerText = snakeHigh; }
-                food = getRandomFood();
-                if (speed > 50) { speed -= 5; clearInterval(pageIntervals.snake); pageIntervals.snake = setInterval(drawSnake, speed); }
-            } else snake.pop();
-            sCtx.fillStyle = 'rgba(0, 0, 0, 0.7)'; sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
-            sCtx.shadowBlur = 10; sCtx.shadowColor = '#ff0055'; sCtx.fillStyle = '#ff0055';
-            sCtx.beginPath(); sCtx.arc(food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2); sCtx.fill();
-            sCtx.shadowBlur = 8; sCtx.shadowColor = isCheatMode ? '#ffff00' : '#00ffff';
-            snake.forEach((part, index) => {
-                sCtx.fillStyle = index === 0 ? '#ffffff' : (isCheatMode ? '#ffff00' : '#00ffff');
-                sCtx.beginPath(); sCtx.roundRect(part.x * gridSize + 1, part.y * gridSize + 1, gridSize - 2, gridSize - 2, 4); sCtx.fill();
-            });
-            sCtx.shadowBlur = 0;
-        }
-        function getRandomFood() { return { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) }; }
-        window.snakeDir = function(dir) {
-            if (resetSnakeFlag) { startSnake(); return; }
-            if (dir === 'up' && dy === 0) { dx = 0; dy = -1; }
-            if (dir === 'down' && dy === 0) { dx = 0; dy = 1; }
-            if (dir === 'left' && dx === 0) { dx = -1; dy = 0; }
-            if (dir === 'right' && dx === 0) { dx = 1; dy = 0; }
-        }
-        function snakeOver() {
-            clearInterval(pageIntervals.snake); resetSnakeFlag = true;
-            sCtx.fillStyle = 'rgba(0, 0, 0, 0.8)'; sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
-            sCtx.fillStyle = '#fff'; sCtx.font = '24px sans-serif'; sCtx.textAlign = 'center';
-            sCtx.fillText('游戏结束', snakeCanvas.width/2, snakeCanvas.height/2 - 20);
-            sCtx.font = '16px sans-serif'; sCtx.fillStyle = '#00ffff'; sCtx.fillText('点方向键重开', snakeCanvas.width/2, snakeCanvas.height/2 + 20);
-        }
-
-        // ================= 3. 跳一跳 =================
-        const jumpCanvas = document.getElementById('jumpCanvas');
-        const jCtx = jumpCanvas.getContext('2d');
-        let jumpScore = 0, jumpHigh = localStorage.getItem('jumpHigh') || 0;
-        document.getElementById('jumpHigh').innerText = jumpHigh;
-        let player, platforms, isJumping, jumpForce, chargeStart, cameraX;
-        
-        function initJump() {
-            jumpScore = 0; document.getElementById('jumpScore').innerText = 0;
-            player = { x: 50, y: 250, w: 20, h: 20, vy: 0 };
-            platforms = [ { x: 0, y: 270, w: 100 }, { x: 200, y: 270, w: 80 } ];
-            isJumping = false; jumpForce = 0; chargeStart = 0; cameraX = 0; drawJump();
-        }
-        let jumpLoop;
-        function drawJump() {
-            jCtx.clearRect(0, 0, jumpCanvas.width, jumpCanvas.height);
-            jCtx.save(); jCtx.translate(-cameraX, 0);
-            jCtx.fillStyle = '#302b63'; jCtx.shadowBlur = 10; jCtx.shadowColor = '#0ff';
-            platforms.forEach(p => { jCtx.beginPath(); jCtx.roundRect(p.x, p.y, p.w, 20, 8); jCtx.fill(); });
-            jCtx.fillStyle = '#fff'; jCtx.shadowColor = '#f0f';
-            jCtx.beginPath(); jCtx.roundRect(player.x, player.y, player.w, player.h, 4); jCtx.fill();
-            if (!isJumping && chargeStart > 0) {
-                let power = Math.min((Date.now() - chargeStart) / 10, 100);
-                jCtx.fillStyle = '#ff0055'; jCtx.shadowColor = '#ff0055';
-                jCtx.fillRect(player.x, player.y - 10, power / 2, 5);
-            }
-            jCtx.restore();
-            if(currentPage === 2) jumpLoop = requestAnimationFrame(drawJump);
-        }
-        jumpCanvas.addEventListener('touchstart', e => { e.preventDefault(); chargeStart = Date.now(); }, {passive: false});
-        jumpCanvas.addEventListener('touchend', e => {
-            e.preventDefault(); if (isJumping || chargeStart === 0) return;
-            jumpForce = Math.min((Date.now() - chargeStart) / 10, 100); chargeStart = 0; jumpPlayer();
-        }, {passive: false});
-        jumpCanvas.addEventListener('mousedown', e => { chargeStart = Date.now(); });
-        jumpCanvas.addEventListener('mouseup', e => {
-            if (isJumping || chargeStart === 0) return;
-            jumpForce = Math.min((Date.now() - chargeStart) / 10, 100); chargeStart = 0; jumpPlayer();
-        });
-        function jumpPlayer() {
-            isJumping = true; let jumpDist = jumpForce * 3; let startX = player.x; let endX = player.x + jumpDist; let vx = 3;
-            let jumpInterval = setInterval(() => {
-                player.x += vx; player.y = 250 - Math.sin(((player.x - startX) / jumpDist) * Math.PI) * 120;
-                if (player.x >= endX) { clearInterval(jumpInterval); player.x = endX; player.y = 250; checkLanding(); }
-            }, 16);
-        }
-        function checkLanding() {
-            let landed = false;
-            platforms.forEach((p) => {
-                if (player.x + player.w > p.x && player.x < p.x + p.w) {
-                    landed = true; jumpScore++; document.getElementById('jumpScore').innerText = jumpScore;
-                    if (jumpScore > jumpHigh) { jumpHigh = jumpScore; localStorage.setItem('jumpHigh', jumpHigh); document.getElementById('jumpHigh').innerText = jumpHigh; }
-                    let lastP = platforms[platforms.length - 1]; let newW = Math.floor(Math.random() * 60) + 50;
-                    platforms.push({ x: lastP.x + lastP.w + Math.floor(Math.random() * 80) + 50, y: 270, w: newW });
-                    if (platforms.length > 3) { cameraX = platforms[0].x; platforms.shift(); }
-                }
-            });
-            if (!landed) {
-                if (isCheatMode) { platforms.push({ x: player.x - 20, y: 270, w: 60 }); } 
-                else { alert("跳过头了！得分：" + jumpScore); initJump(); }
-            }
-            isJumping = false;
-        }
-
-        // ================= 4. 打飞机 =================
-        const planeCanvas = document.getElementById('planeCanvas');
-        const pCtx = planeCanvas.getContext('2d');
-        let pScore = 0, planeHigh = localStorage.getItem('planeHigh') || 0;
-        document.getElementById('planeHigh').innerText = planeHigh;
-        let myPlane, bullets, enemies;
-        
-        function startPlane() {
-            pScore = 0; document.getElementById('planeScore').innerText = pScore;
-            myPlane = { x: planeCanvas.width / 2 - 15, y: planeCanvas.height - 50, w: 30, h: 30 };
-            bullets = []; enemies = [];
-            clearInterval(pageIntervals.plane);
-            pageIntervals.plane = setInterval(updatePlane, 1000/60);
-        }
-        
-        planeCanvas.addEventListener('touchmove', e => {
-            e.preventDefault();
-            let rect = planeCanvas.getBoundingClientRect();
-            let touchX = e.touches[0].clientX - rect.left;
-            myPlane.x = touchX - myPlane.w / 2;
-            if(myPlane.x < 0) myPlane.x = 0; if(myPlane.x > planeCanvas.width - myPlane.w) myPlane.x = planeCanvas.width - myPlane.w;
-        }, {passive: false});
-
-        function updatePlane() {
-            pCtx.fillStyle = 'rgba(0, 0, 0, 0.6)'; pCtx.fillRect(0, 0, planeCanvas.width, planeCanvas.height);
-            
-            if(Math.random() < 0.2) {
-                bullets.push({ x: myPlane.x + myPlane.w/2 - 2, y: myPlane.y, w: 4, h: 10 });
-                if (isCheatMode) {
-                    bullets.push({ x: myPlane.x + 5, y: myPlane.y + 10, w: 4, h: 10 });
-                    bullets.push({ x: myPlane.x + 25, y: myPlane.y + 10, w: 4, h: 10 });
-                }
-            }
-            
-            pCtx.fillStyle = '#00ffff'; pCtx.shadowBlur = 10; pCtx.shadowColor = '#0ff';
-            for (let i = bullets.length - 1; i >= 0; i--) {
-                bullets[i].y -= 8; pCtx.fillRect(bullets[i].x, bullets[i].y, bullets[i].w, bullets[i].h);
-                if (bullets[i].y < 0) bullets.splice(i, 1);
-            }
-            
-            if (Math.random() < 0.03) enemies.push({ x: Math.random() * (planeCanvas.width - 30), y: -30, w: 30, h: 30, speed: Math.random() * 2 + 2 });
-            
-            pCtx.fillStyle = '#ff0055'; pCtx.shadowColor = '#ff0055';
-            for (let i = enemies.length - 1; i >= 0; i--) {
-                enemies[i].y += enemies[i].speed;
-                pCtx.beginPath(); pCtx.moveTo(enemies[i].x + 15, enemies[i].y); pCtx.lineTo(enemies[i].x, enemies[i].y + 30); pCtx.lineTo(enemies[i].x + 30, enemies[i].y + 30); pCtx.fill();
-                
-                for (let j = bullets.length - 1; j >= 0; j--) {
-                    if (bullets[j].x < enemies[i].x + 30 && bullets[j].x + bullets[j].w > enemies[i].x && bullets[j].y < enemies[i].y + 30 && bullets[j].y + bullets[j].h > enemies[i].y) {
-                        enemies.splice(i, 1); bullets.splice(j, 1); pScore += 10; document.getElementById('planeScore').innerText = pScore;
-                        if (pScore > planeHigh) { planeHigh = pScore; localStorage.setItem('planeHigh', planeHigh); document.getElementById('planeHigh').innerText = planeHigh; }
-                        break;
-                    }
-                }
-                if (enemies[i] && (enemies[i].y > planeCanvas.height || (myPlane.x < enemies[i].x + 30 && myPlane.x + myPlane.w > enemies[i].x && myPlane.y < enemies[i].y + 30 && myPlane.y + myPlane.h > enemies[i].y))) {
-                    if (enemies[i].y > planeCanvas.height) { enemies.splice(i, 1); } 
-                    else {
-                        if (isCheatMode) { enemies.splice(i, 1); } 
-                        else { return planeOver(); }
-                    }
-                }
-            }
-            
-            pCtx.fillStyle = isCheatMode ? '#ffff00' : '#fff';
-            pCtx.shadowColor = '#fff';
-            pCtx.beginPath(); pCtx.moveTo(myPlane.x + 15, myPlane.y); pCtx.lineTo(myPlane.x, myPlane.y + 30); pCtx.lineTo(myPlane.x + 30, myPlane.y + 30); pCtx.fill();
-            pCtx.shadowBlur = 0;
-        }
-        function planeOver() {
-            clearInterval(pageIntervals.plane);
-            pCtx.fillStyle = 'rgba(0, 0, 0, 0.8)'; pCtx.fillRect(0, 0, planeCanvas.width, planeCanvas.height);
-            pCtx.fillStyle = '#fff'; pCtx.font = '24px sans-serif'; pCtx.textAlign = 'center';
-            pCtx.fillText('飞机坠毁', planeCanvas.width/2, planeCanvas.height/2 - 20);
-            pCtx.font = '16px sans-serif'; pCtx.fillStyle = '#00ffff'; pCtx.fillText('点击重开', planeCanvas.width/2, planeCanvas.height/2 + 20);
-            planeCanvas.addEventListener('touchstart', () => { if(currentPage === 3) startPlane(); }, {once: true});
-            planeCanvas.addEventListener('mousedown', () => { if(currentPage === 3) startPlane(); }, {once: true});
-        }
-
-        // ================= 5. 扫雷 =================
-        let mineGrid = [], mineRevealedCount = 0, mineTotal = 9 * 9, mineCount = 10;
-        let mineFlags = 0, mineGameOver = false;
-        const gridContainer = document.getElementById('minesweeperGrid');
-
-        function initMine() {
-            gridContainer.innerHTML = '';
-            mineGrid = []; mineRevealedCount = 0; mineFlags = 0; mineGameOver = false; mineCount = 10;
-            document.getElementById('mineCount').innerText = mineCount;
-            
-            for (let i = 0; i < mineTotal; i++) {
-                mineGrid.push({ isMine: false, revealed: false, flagged: false, count: 0, el: null });
-            }
-            let minesPlaced = 0;
-            while (minesPlaced < mineCount) {
-                let idx = Math.floor(Math.random() * mineTotal);
-                if (!mineGrid[idx].isMine) { mineGrid[idx].isMine = true; minesPlaced++; }
-            }
-            for (let i = 0; i < mineTotal; i++) {
-                if (mineGrid[i].isMine) continue;
-                let count = 0;
-                const neighbors = getNeighbors(i);
-                neighbors.forEach(n => { if (n !== -1 && mineGrid[n].isMine) count++; });
-                mineGrid[i].count = count;
-            }
-            for (let i = 0; i < mineTotal; i++) {
-                let cell = document.createElement('div');
-                cell.className = 'mine-cell';
-                cell.dataset.index = i;
-                
-                if (isCheatMode && mineGrid[i].isMine) {
-                    cell.classList.add('cheat-show');
-                }
-                
-                cell.addEventListener('click', () => handleCellClick(i));
-                let timer;
-                cell.addEventListener('touchstart', (e) => {
-                    timer = setTimeout(() => { handleRightClick(e, i); }, 400);
-                }, {passive: true});
-                cell.addEventListener('touchend', () => clearTimeout(timer));
-                cell.addEventListener('touchmove', () => clearTimeout(timer));
-                cell.addEventListener('contextmenu', (e) => handleRightClick(e, i));
-                mineGrid[i].el = cell;
-                gridContainer.appendChild(cell);
-            }
-        }
-
-        function getNeighbors(index) {
-            let row = Math.floor(index / 9), col = index % 9;
-            let re
+// 扫雷
+let mg=[],mR=0,mT=81,mC=10,mF=0,mO=false,gc=document.getElementById('mineGrid');
+function initMine(){gc.innerHTML='';mg=[];mR=0;mF=0;mO=false;mC=10;document.getElementById('mCount').innerText=mC;for(let i=0;i<mT;i++)mg.push({m:false,r:false,f:false,c:0,e:null});let p=0;while(p<mC){let i=Math.floor(Math.random()*mT);if(!mg[i].m){mg[i].m=true;p++}}for(let i=0;i<mT;i++){if(mg[i].m)continue;let c=0;gn(i).forEach(n=>{if(n!==-1&&mg[n].m)c++});mg[i].c=c}for(let i=0;i<mT;i++){let c=document.createElement('div');c.className='cell';c.dataset.i=i;if(cheat&&mg[i].m)c.classList.add('cheat');c.addEventListener('click',()=>clickC(i));let t;c.addEventListener('touchstart',e=>{t=setTimeout(()=>{rightC(e,i)},400)},{passive:true});c.addEventListener('touchend',()=>clearTimeout(t));c.addEventListener('touchmove',()=>clearTimeout(t));c.addEventListener('contextmenu',e=>rightC(e,i));mg[i].e=c;gc.appendChild(c)}}
+function gn(i){let r=Math.floor(i/9),c=i%9,res=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){if(x===0&&y===0)continue;let nr=r+x,nc=c+y;if(nr>=0&&nr<9&&nc>=0&&nc<9)res.push(nr*9+nc)}return res}
+function clickC(i){if(mO||mg[i].r||mg[i].f)return;if(mg[i].m)return mOver(i);let q=[i];while(q.length>0){let c=q.shift();if(mg[c].r||mg[c].f)continue;mg[c].r=true;mR++;mg[c].e.classList.add('rev');mg[c].e.classList.remove('cheat');if(mg[c].c>0){mg[c].e.innerText=mg[c].c;mg[c].e.classList.add('c'+mg[c].c)}else{gn(c).forEach(n=>{if(!mg[n].r)q.push(n)})}}if(mR===mT-mC){mO=true;setTimeout(()=>alert('扫雷成功！'),100)}}
+function rightC(e,i){e.preventDefault();if(mO||mg[i].r)return;if(!mg[i].f){if(mF>=mC)return;mg[i].f=true;mg[i].e.innerText='🚩';mg[i].e.classList.add('flag');mF++}else{mg[i].f=false;mg[i].e.innerText='';mg[i].e.classList.remove('flag');mF--}document.getElementById('mCount').innerText=mC-mF}
+function mOver(i){mO=true;for(let j=0;j<mT;j++){if(mg[j].m){mg[j].e.innerText='💣';mg[j].e.classList.add('mine');mg[j].e.classList.remove('cheat');if(j===i)mg[j].e.style.background='#f00'}}setTimeout(()=>alert('踩雷了！'),100)}
+</script>
+</body>
+</html>
