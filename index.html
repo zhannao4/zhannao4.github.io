@@ -21,18 +21,66 @@
         #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
         
         .page-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; overflow: hidden; }
-        .page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-bottom: 90px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-bottom: 100px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .page.active { opacity: 1; pointer-events: auto; }
         
-        h1 { font-size: 3.5rem; color: #fff; text-shadow: 0 0 10px #00f, 0 0 20px #0ff, 0 0 40px #0ff; letter-spacing: 5px; animation: textGlow 2s ease-in-out infinite alternate; }
+        /* 主页标题调整 */
+        h1 { 
+            font-size: 1.8rem; 
+            color: #fff; 
+            text-shadow: 0 0 10px #00f, 0 0 20px #0ff, 0 0 40px #0ff; 
+            letter-spacing: 2px; 
+            animation: textGlow 2s ease-in-out infinite alternate; 
+            text-align: center; 
+            line-height: 1.4; 
+            padding: 0 15px;
+            word-break: break-all;
+        }
         @keyframes textGlow { from { text-shadow: 0 0 10px #00f, 0 0 20px #0ff; } to { text-shadow: 0 0 20px #0ff, 0 0 40px #0ff, 0 0 60px #0ff; } }
         
-        /* 液态玻璃导航栏，适应5个按钮 */
-        .glass-nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; padding: 8px 12px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 40px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); z-index: 100; touch-action: none; max-width: 95vw; overflow-x: auto; }
+        /* 仿小米运动健康液态玻璃导航栏 */
+        .glass-nav { 
+            position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); 
+            display: flex; gap: 0; padding: 5px 10px; 
+            background: rgba(20, 20, 20, 0.6); 
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 50px; 
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5); 
+            z-index: 100; touch-action: none; 
+            max-width: 95vw; overflow-x: auto; 
+        }
         .glass-nav::-webkit-scrollbar { display: none; }
-        .nav-btn { background: transparent; border: none; color: rgba(255, 255, 255, 0.6); font-size: 0.9rem; padding: 10px 15px; border-radius: 30px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
-        .nav-btn:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.2); }
-        .nav-btn.active { background: rgba(255, 255, 255, 0.25); color: #fff; box-shadow: inset 0 0 10px rgba(255,255,255,0.2); text-shadow: 0 0 5px #fff; }
+        
+        .nav-btn { 
+            background: transparent; border: none; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            padding: 8px 14px; border-radius: 40px; cursor: pointer; transition: all 0.2s ease; 
+            white-space: nowrap; min-width: 60px;
+        }
+        
+        .nav-btn svg { 
+            width: 22px; height: 22px; 
+            stroke: rgba(255, 255, 255, 0.5); fill: rgba(255, 255, 255, 0.5); 
+            transition: all 0.2s ease;
+        }
+        
+        .nav-btn .text { 
+            font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); transition: all 0.2s ease;
+        }
+
+        .nav-btn:active { transform: scale(0.9); }
+        
+        /* 选中高亮状态 */
+        .nav-btn.active { 
+            background: rgba(255, 255, 255, 0.15); 
+        }
+        .nav-btn.active svg { 
+            stroke: #00ffff; fill: #00ffff; filter: drop-shadow(0 0 5px #00ffff);
+        }
+        .nav-btn.active .text { 
+            color: #00ffff; text-shadow: 0 0 5px #00ffff; font-weight: bold;
+        }
         
         .game-container { display: flex; flex-direction: column; align-items: center; gap: 10px; }
         .score-board { color: #fff; font-size: 1.1rem; letter-spacing: 1px; text-shadow: 0 0 5px #0ff; text-align: center; margin-bottom: 5px; }
@@ -45,37 +93,27 @@
             box-shadow: 0 0 20px rgba(0, 255, 255, 0.3); 
             touch-action: none; 
             max-width: 92vw; 
-            max-height: 50vh; 
+            max-height: 48vh; 
         }
         
-        /* 按钮控制区 */
         .controls { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 50px); gap: 8px; margin-top: 5px;}
         .ctrl-btn { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px; color: white; font-size: 1.2rem; display: flex; justify-content: center; align-items: center; cursor: pointer; }
         .ctrl-btn:active { background: rgba(0, 255, 255, 0.4); transform: scale(0.9); }
         .ctrl-up { grid-column: 2; } .ctrl-left { grid-column: 1; grid-row: 2; } .ctrl-down { grid-column: 2; grid-row: 2; } .ctrl-right { grid-column: 3; grid-row: 2; }
 
-        /* 扫雷专属样式 */
         #minesweeperGrid { 
-            display: grid; 
-            grid-template-columns: repeat(9, 1fr); 
-            gap: 2px; 
-            background: rgba(0, 255, 255, 0.2); 
-            padding: 5px; 
-            border-radius: 10px; 
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; 
+            background: rgba(0, 255, 255, 0.2); padding: 5px; border-radius: 10px; box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
         }
         .mine-cell { 
             width: 9vw; height: 9vw; max-width: 32px; max-height: 32px;
-            background: rgba(255, 255, 255, 0.1); 
-            border-radius: 3px; 
+            background: rgba(255, 255, 255, 0.1); border-radius: 3px; 
             display: flex; justify-content: center; align-items: center; 
-            font-weight: bold; font-size: 1rem; color: #fff; 
-            cursor: pointer;
+            font-weight: bold; font-size: 1rem; color: #fff; cursor: pointer;
         }
         .mine-cell.revealed { background: rgba(0, 0, 0, 0.6); }
         .mine-cell.flagged { background: rgba(255, 0, 85, 0.5); }
         .mine-cell.mine { background: rgba(255, 0, 0, 0.7); }
-        /* 数字颜色 */
         .c1 { color: #00ffff; } .c2 { color: #00ff00; } .c3 { color: #ff0000; } .c4 { color: #0000ff; }
     </style>
 </head>
@@ -85,7 +123,7 @@
     <div class="page-container">
         <!-- 0. 主页 -->
         <div id="page-home" class="page active">
-            <h1>占脑</h1>
+            <h1>占脑 × deepseek 联合开发</h1>
         </div>
 
         <!-- 1. 贪吃蛇 -->
@@ -128,16 +166,32 @@
         </div>
     </div>
 
+    <!-- 导航栏（图标+文字） -->
     <nav class="glass-nav" id="glassNav">
-        <button class="nav-btn active" onclick="switchPage(0)">主页</button>
-        <button class="nav-btn" onclick="switchPage(1)">贪吃蛇</button>
-        <button class="nav-btn" onclick="switchPage(2)">跳一跳</button>
-        <button class="nav-btn" onclick="switchPage(3)">打飞机</button>
-        <button class="nav-btn" onclick="switchPage(4)">扫雷</button>
+        <button id="btn-home" class="nav-btn active" onclick="switchPage(0)">
+            <svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span class="text">主页</span>
+        </button>
+        <button id="btn-snake" class="nav-btn" onclick="switchPage(1)">
+            <svg viewBox="0 0 24 24" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8" cy="8" r="2" fill="currentColor"></circle><circle cx="16" cy="16" r="2" fill="currentColor"></circle></svg>
+            <span class="text">贪吃蛇</span>
+        </button>
+        <button id="btn-jump" class="nav-btn" onclick="switchPage(2)">
+            <svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+            <span class="text">跳一跳</span>
+        </button>
+        <button id="btn-plane" class="nav-btn" onclick="switchPage(3)">
+            <svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+            <span class="text">打飞机</span>
+        </button>
+        <button id="btn-mine" class="nav-btn" onclick="switchPage(4)">
+            <svg viewBox="0 0 24 24" stroke-width="2" fill="none"><circle cx="12" cy="12" r="8" fill="currentColor"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+            <span class="text">扫雷</span>
+        </button>
     </nav>
 
     <script>
-        // ================= 0. 全局状态与流星背景 =================
+        // ================= 0. 背景流星特效 =================
         const bgCanvas = document.getElementById('bg-canvas');
         const bgCtx = bgCanvas.getContext('2d');
         let w, h;
@@ -162,7 +216,7 @@
         let currentPage = 0;
         const pages = document.querySelectorAll('.page');
         const navBtns = document.querySelectorAll('.nav-btn');
-        let pageIntervals = { snake: null, plane: null }; // 记录定时器防止内存泄漏
+        let pageIntervals = { snake: null, plane: null };
 
         function switchPage(index) {
             if (index < 0 || index > 4 || index === currentPage) return;
@@ -171,7 +225,6 @@
             pages[index].classList.add('active');
             navBtns[index].classList.add('active');
             
-            // 离开页面清理定时器
             clearInterval(pageIntervals.snake);
             clearInterval(pageIntervals.plane);
             
@@ -309,11 +362,11 @@
         const pCtx = planeCanvas.getContext('2d');
         let pScore = 0, planeHigh = localStorage.getItem('planeHigh') || 0;
         document.getElementById('planeHigh').innerText = planeHigh;
-        let myPlane, bullets, enemies, planeFrame, planeScoreElem;
+        let myPlane, bullets, enemies;
         
         function startPlane() {
             pScore = 0; document.getElementById('planeScore').innerText = pScore;
-            myPlane = { x: planeCanvas.width / 2 - 15, y: planeCanvas.height - 50, w: 30, h: 30, speed: 7 };
+            myPlane = { x: planeCanvas.width / 2 - 15, y: planeCanvas.height - 50, w: 30, h: 30 };
             bullets = []; enemies = [];
             clearInterval(pageIntervals.plane);
             pageIntervals.plane = setInterval(updatePlane, 1000/60);
@@ -330,26 +383,21 @@
         function updatePlane() {
             pCtx.fillStyle = 'rgba(0, 0, 0, 0.6)'; pCtx.fillRect(0, 0, planeCanvas.width, planeCanvas.height);
             
-            // 自动开火
             if(Math.random() < 0.2) bullets.push({ x: myPlane.x + myPlane.w/2 - 2, y: myPlane.y, w: 4, h: 10 });
             
-            // 画子弹
             pCtx.fillStyle = '#00ffff'; pCtx.shadowBlur = 10; pCtx.shadowColor = '#0ff';
             for (let i = bullets.length - 1; i >= 0; i--) {
                 bullets[i].y -= 8; pCtx.fillRect(bullets[i].x, bullets[i].y, bullets[i].w, bullets[i].h);
                 if (bullets[i].y < 0) bullets.splice(i, 1);
             }
             
-            // 生成敌机
             if (Math.random() < 0.03) enemies.push({ x: Math.random() * (planeCanvas.width - 30), y: -30, w: 30, h: 30, speed: Math.random() * 2 + 2 });
             
-            // 画敌机与碰撞检测
             pCtx.fillStyle = '#ff0055'; pCtx.shadowColor = '#ff0055';
             for (let i = enemies.length - 1; i >= 0; i--) {
                 enemies[i].y += enemies[i].speed;
                 pCtx.beginPath(); pCtx.moveTo(enemies[i].x + 15, enemies[i].y); pCtx.lineTo(enemies[i].x, enemies[i].y + 30); pCtx.lineTo(enemies[i].x + 30, enemies[i].y + 30); pCtx.fill();
                 
-                // 子弹击中敌机
                 for (let j = bullets.length - 1; j >= 0; j--) {
                     if (bullets[j].x < enemies[i].x + 30 && bullets[j].x + bullets[j].w > enemies[i].x && bullets[j].y < enemies[i].y + 30 && bullets[j].y + bullets[j].h > enemies[i].y) {
                         enemies.splice(i, 1); bullets.splice(j, 1); pScore += 10; document.getElementById('planeScore').innerText = pScore;
@@ -357,14 +405,12 @@
                         break;
                     }
                 }
-                // 敌机飞出或撞机
                 if (enemies[i] && (enemies[i].y > planeCanvas.height || (myPlane.x < enemies[i].x + 30 && myPlane.x + myPlane.w > enemies[i].x && myPlane.y < enemies[i].y + 30 && myPlane.y + myPlane.h > enemies[i].y))) {
                     if (enemies[i].y > planeCanvas.height) enemies.splice(i, 1);
                     else return planeOver();
                 }
             }
             
-            // 画我的飞机
             pCtx.fillStyle = '#fff'; pCtx.shadowColor = '#fff';
             pCtx.beginPath(); pCtx.moveTo(myPlane.x + 15, myPlane.y); pCtx.lineTo(myPlane.x, myPlane.y + 30); pCtx.lineTo(myPlane.x + 30, myPlane.y + 30); pCtx.fill();
             pCtx.shadowBlur = 0;
@@ -392,13 +438,11 @@
             for (let i = 0; i < mineTotal; i++) {
                 mineGrid.push({ isMine: false, revealed: false, flagged: false, count: 0, el: null });
             }
-            // 生成雷
             let minesPlaced = 0;
             while (minesPlaced < mineCount) {
                 let idx = Math.floor(Math.random() * mineTotal);
                 if (!mineGrid[idx].isMine) { mineGrid[idx].isMine = true; minesPlaced++; }
             }
-            // 计算周围雷数
             for (let i = 0; i < mineTotal; i++) {
                 if (mineGrid[i].isMine) continue;
                 let count = 0;
@@ -406,14 +450,11 @@
                 neighbors.forEach(n => { if (n !== -1 && mineGrid[n].isMine) count++; });
                 mineGrid[i].count = count;
             }
-            // 渲染 DOM
             for (let i = 0; i < mineTotal; i++) {
                 let cell = document.createElement('div');
                 cell.className = 'mine-cell';
                 cell.dataset.index = i;
                 cell.addEventListener('click', () => handleCellClick(i));
-                
-                // 长按插旗
                 let timer;
                 cell.addEventListener('touchstart', (e) => {
                     timer = setTimeout(() => { handleRightClick(e, i); }, 400);
@@ -421,7 +462,6 @@
                 cell.addEventListener('touchend', () => clearTimeout(timer));
                 cell.addEventListener('touchmove', () => clearTimeout(timer));
                 cell.addEventListener('contextmenu', (e) => handleRightClick(e, i));
-                
                 mineGrid[i].el = cell;
                 gridContainer.appendChild(cell);
             }
@@ -444,7 +484,6 @@
             if (mineGameOver || mineGrid[index].revealed || mineGrid[index].flagged) return;
             if (mineGrid[index].isMine) return gameOverMine(index);
             
-            // BFS 泛洪算法展开空白
             let queue = [index];
             while (queue.length > 0) {
                 let cur = queue.shift();
@@ -491,7 +530,6 @@
             }
         }
 
-        // 兼容 roundRect
         if (!CanvasRenderingContext2D.prototype.roundRect) {
             CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
                 if (w < 2 * r) r = w / 2; if (h < 2 * r) r = h / 2;
