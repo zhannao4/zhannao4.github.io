@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>占脑</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', -apple-system, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent;}
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', -apple-system, sans-serif; user-select: none; }
         body { 
             height: 100vh; overflow: hidden; 
             background: linear-gradient(-45deg, #0f0c29, #302b63, #8a2387, #24243e);
@@ -26,11 +26,10 @@
             text-shadow: 0 0 10px #00f, 0 0 20px #0ff, 0 0 40px #0ff; 
             letter-spacing: 2px; animation: textGlow 2s ease-in-out infinite alternate; 
             text-align: center; line-height: 1.4; padding: 0 15px; word-break: break-all;
-            transition: all 0.5s ease;
         }
         @keyframes textGlow { from { text-shadow: 0 0 10px #00f, 0 0 20px #0ff; } to { text-shadow: 0 0 20px #0ff, 0 0 40px #0ff, 0 0 60px #0ff; } }
 
-        /* 外挂状态 */
+        /* 外挂特效 */
         .hacked-title {
             font-size: 2.8rem !important;
             animation: shakeText 0.3s infinite, rainbowGlow 1.5s infinite linear !important;
@@ -58,7 +57,7 @@
         .modal-content button.cancel { background: transparent; color: #aaa; border: 1px solid #aaa; }
 
         /* 导航栏 */
-        .glass-nav { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); display: flex; gap: 0; padding: 5px 10px; background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 50px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5); z-index: 100; max-width: 95vw; overflow-x: auto; touch-action: pan-x; }
+        .glass-nav { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); display: flex; gap: 0; padding: 5px 10px; background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 50px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5); z-index: 100; max-width: 95vw; overflow-x: auto; }
         .glass-nav::-webkit-scrollbar { display: none; }
         .nav-btn { background: transparent; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 14px; border-radius: 40px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; min-width: 60px; }
         .nav-btn svg { width: 22px; height: 22px; stroke: rgba(255, 255, 255, 0.5); fill: rgba(255, 255, 255, 0.5); transition: all 0.2s ease; }
@@ -92,7 +91,8 @@
 
     <div class="page-container">
         <div id="page-home" class="page active">
-            <h1 id="mainTitle">占脑 × deepseek 联合开发</h1>
+            <!-- 直接绑定点击事件触发外挂入口 -->
+            <h1 id="mainTitle" onclick="countClick()">占脑 × deepseek 联合开发</h1>
         </div>
         <div id="page-snake" class="page">
             <div class="score-board">得分: <span id="snakeScore">0</span> | 最高: <span id="snakeHigh">0</span></div>
@@ -132,7 +132,7 @@
             <p>请输入外挂密钥</p>
             <input type="text" id="secretCode" placeholder="···">
             <div>
-                <button class="cancel" onclick="document.getElementById('cheatModal').style.display='none'">取消</button>
+                <button class="cancel" onclick="closeModal()">取消</button>
                 <button onclick="verifyCode()">解锁</button>
             </div>
         </div>
@@ -147,51 +147,40 @@
     </nav>
 
     <script>
-        // ================= 隐秘入口与特效 =================
-        let isCheatMode = false; // 每次刷新重置，不存本地了，防出错
-        
-        // 极其简单的连点器
-        let tapCount = 0;
-        let tapTimer = null;
-        document.getElementById('mainTitle').addEventListener('touchstart', function(e) {
-            tapCount++;
-            if (tapCount === 5) {
-                clearTimeout(tapTimer);
-                document.getElementById('cheatModal').style.display = 'flex';
-                document.getElementById('secretCode').value = '';
-                tapCount = 0;
-            } else {
-                clearTimeout(tapTimer);
-                tapTimer = setTimeout(() => { tapCount = 0; }, 1000);
-            }
-        });
-        // PC 端也能点
-        document.getElementById('mainTitle').addEventListener('mousedown', function(e) {
-            tapCount++;
-            if (tapCount === 5) {
-                clearTimeout(tapTimer);
-                document.getElementById('cheatModal').style.display = 'flex';
-                document.getElementById('secretCode').value = '';
-                tapCount = 0;
-            } else {
-                clearTimeout(tapTimer);
-                tapTimer = setTimeout(() => { tapCount = 0; }, 1000);
-            }
-        });
+        // ================= 隐秘入口与外挂特效 =================
+        let isCheatMode = false;
+        let clickCount = 0;
+        let clickTimer;
 
-        function verifyCode() {
+        // 纯点击事件，绝不卡死
+        window.countClick = function() {
+            clickCount++;
+            clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => { clickCount = 0; }, 1000); // 1秒内不点重置
+
+            if (clickCount === 5) {
+                clickCount = 0;
+                document.getElementById('secretCode').value = '';
+                document.getElementById('cheatModal').style.display = 'flex';
+            }
+        };
+
+        window.closeModal = function() {
+            document.getElementById('cheatModal').style.display = 'none';
+        };
+
+        window.verifyCode = function() {
             let code = document.getElementById('secretCode').value;
             if (code === '123') {
                 isCheatMode = true;
-                document.getElementById('cheatModal').style.display = 'none';
+                closeModal();
                 document.getElementById('mainTitle').classList.add('hacked-title');
-                alert("外挂模式激活成功！");
-                // 如果正在玩扫雷，刷新一下让透视生效
-                if (currentPage === 4) initMine();
+                alert("外挂模式已激活！");
+                if (currentPage === 4) initMine(); // 刷新透视
             } else {
                 alert('密钥错误！');
             }
-        }
+        };
 
         // ================= 背景流星 =================
         const bgCanvas = document.getElementById('bg-canvas');
@@ -214,13 +203,13 @@
         }
         drawBg();
 
-        // ================= 页面切换（最稳妥的原始点击） =================
+        // ================= 页面切换与最稳妥的滑动 =================
         let currentPage = 0;
         const pages = document.querySelectorAll('.page');
         const navBtns = document.querySelectorAll('.nav-btn');
         let pageIntervals = { snake: null, plane: null };
 
-        function switchPage(index) {
+        window.switchPage = function(index) {
             if (index < 0 || index > 4 || index === currentPage) return;
             pages.forEach(p => p.classList.remove('active'));
             navBtns.forEach(b => b.classList.remove('active'));
@@ -235,14 +224,14 @@
             else if (index === 4) initMine();
         }
 
-        // 最轻量的滑动判定，不影响按钮
+        // 滑动判定放在导航栏上，通过距离判定，绝不会影响点击
         const glassNav = document.getElementById('glassNav');
-        let touchStartX = 0;
-        glassNav.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+        let navTouchX = 0;
+        glassNav.addEventListener('touchstart', e => { navTouchX = e.touches[0].clientX; }, {passive: true});
         glassNav.addEventListener('touchend', e => {
-            let dx = touchStartX - e.changedTouches[0].screenX;
-            if (dx > 50) switchPage(currentPage + 1);
-            else if (dx < -50) switchPage(currentPage - 1);
+            let deltaX = navTouchX - e.changedTouches[0].clientX;
+            if (deltaX > 50) switchPage(currentPage + 1);
+            else if (deltaX < -50) switchPage(currentPage - 1);
         }, {passive: true});
 
         // ================= 2. 贪吃蛇 =================
@@ -479,4 +468,18 @@
                 }
                 
                 cell.addEventListener('click', () => handleCellClick(i));
-       
+                let timer;
+                cell.addEventListener('touchstart', (e) => {
+                    timer = setTimeout(() => { handleRightClick(e, i); }, 400);
+                }, {passive: true});
+                cell.addEventListener('touchend', () => clearTimeout(timer));
+                cell.addEventListener('touchmove', () => clearTimeout(timer));
+                cell.addEventListener('contextmenu', (e) => handleRightClick(e, i));
+                mineGrid[i].el = cell;
+                gridContainer.appendChild(cell);
+            }
+        }
+
+        function getNeighbors(index) {
+            let row = Math.floor(index / 9), col = index % 9;
+            let re
