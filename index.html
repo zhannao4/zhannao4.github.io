@@ -6,8 +6,18 @@
     <title>占脑</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', -apple-system, sans-serif; user-select: none; }
-        body { height: 100vh; overflow: hidden; background: linear-gradient(135deg, #0f0c29, #302b63, #24243e, #0f0c29); background-size: 400% 400%; animation: bgAnim 20s ease infinite; }
-        @keyframes bgAnim { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        body { 
+            height: 100vh; overflow: hidden; 
+            /* 动态变色极光背景 */
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #8a2387, #24243e);
+            background-size: 400% 400%;
+            animation: bgAnim 10s ease infinite;
+        }
+        @keyframes bgAnim { 
+            0% { background-position: 0% 50%; } 
+            50% { background-position: 100% 50%; } 
+            100% { background-position: 0% 50%; } 
+        }
         
         #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
         
@@ -15,24 +25,33 @@
         .page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-bottom: 100px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .page.active { opacity: 1; pointer-events: auto; }
         
-        h1 { font-size: 3rem; color: #fff; text-shadow: 0 0 10px #00f, 0 0 20px #0ff, 0 0 40px #0ff; letter-spacing: 5px; animation: textGlow 2s ease-in-out infinite alternate; }
+        h1 { font-size: 3.5rem; color: #fff; text-shadow: 0 0 10px #00f, 0 0 20px #0ff, 0 0 40px #0ff; letter-spacing: 5px; animation: textGlow 2s ease-in-out infinite alternate; }
         @keyframes textGlow { from { text-shadow: 0 0 10px #00f, 0 0 20px #0ff; } to { text-shadow: 0 0 20px #0ff, 0 0 40px #0ff, 0 0 60px #0ff; } }
         
         /* 液态玻璃导航栏 */
-        .glass-nav { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; padding: 10px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 40px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); z-index: 100; touch-action: none; }
+        .glass-nav { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; padding: 8px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 40px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); z-index: 100; touch-action: none; }
         .nav-btn { background: transparent; border: none; color: rgba(255, 255, 255, 0.6); font-size: 1rem; padding: 12px 20px; border-radius: 30px; cursor: pointer; transition: all 0.2s ease; }
         .nav-btn:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.2); }
-        .nav-btn.active { background: rgba(255, 255, 255, 0.15); color: #fff; box-shadow: inset 0 0 10px rgba(255,255,255,0.1); text-shadow: 0 0 5px #fff; }
+        .nav-btn.active { background: rgba(255, 255, 255, 0.25); color: #fff; box-shadow: inset 0 0 10px rgba(255,255,255,0.2); text-shadow: 0 0 5px #fff; }
         
-        .game-container { display: flex; flex-direction: column; align-items: center; gap: 15px; }
-        .score-board { color: #fff; font-size: 1.2rem; letter-spacing: 2px; text-shadow: 0 0 5px #0ff; text-align: center; }
-        .score-board span { color: #ff0055; }
+        .game-container { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .score-board { color: #fff; font-size: 1.2rem; letter-spacing: 2px; text-shadow: 0 0 5px #0ff; text-align: center; margin-bottom: 5px;}
+        .score-board span { color: #ff0055; font-weight: bold; }
         
-        #snakeCanvas, #jumpCanvas { background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(0, 255, 255, 0.3); border-radius: 15px; box-shadow: 0 0 20px rgba(0, 255, 255, 0.2); touch-action: none; }
+        /* 画布自适应大小，防止超出屏幕 */
+        #snakeCanvas, #jumpCanvas { 
+            background: rgba(0, 0, 0, 0.5); 
+            border: 2px solid rgba(0, 255, 255, 0.4); 
+            border-radius: 15px; 
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3); 
+            touch-action: none; 
+            max-width: 90vw; 
+            max-height: 45vh; 
+        }
         
-        .controls { display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(2, 60px); gap: 10px; }
-        .ctrl-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px; color: white; font-size: 1.5rem; display: flex; justify-content: center; align-items: center; cursor: pointer; }
-        .ctrl-btn:active { background: rgba(0, 255, 255, 0.3); transform: scale(0.9); }
+        .controls { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 50px); gap: 8px; margin-top: 10px;}
+        .ctrl-btn { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px; color: white; font-size: 1.2rem; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+        .ctrl-btn:active { background: rgba(0, 255, 255, 0.4); transform: scale(0.9); }
         .ctrl-up { grid-column: 2; } .ctrl-left { grid-column: 1; grid-row: 2; } .ctrl-down { grid-column: 2; grid-row: 2; } .ctrl-right { grid-column: 3; grid-row: 2; }
     </style>
 </head>
@@ -63,8 +82,9 @@
         <div id="page-jump" class="page">
             <div class="score-board">得分: <span id="jumpScore">0</span> | 最高: <span id="jumpHigh">0</span></div>
             <div class="game-container">
-                <canvas id="jumpCanvas" width="300" height="400"></canvas>
-                <div style="color:#a0a0a0; font-size: 0.9rem; margin-top:10px;">按住屏幕蓄力，松手跳跃</div>
+                <!-- 把高度从400降到了320，防止显示不全 -->
+                <canvas id="jumpCanvas" width="300" height="320"></canvas>
+                <div style="color:#a0a0a0; font-size: 0.9rem; margin-top:5px;">按住蓄力，松手跳跃</div>
             </div>
         </div>
     </div>
@@ -84,8 +104,8 @@
         window.addEventListener('resize', resizeBg); resizeBg();
 
         const meteors = [];
-        for (let i = 0; i < 10; i++) {
-            meteors.push({ x: Math.random() * w, y: Math.random() * h, len: Math.random() * 100 + 50, speed: Math.random() * 10 + 5, angle: Math.PI / 4, alpha: Math.random() * 0.5 + 0.5 });
+        for (let i = 0; i < 15; i++) {
+            meteors.push({ x: Math.random() * w, y: Math.random() * h, len: Math.random() * 120 + 50, speed: Math.random() * 12 + 6, angle: Math.PI / 4, alpha: Math.random() * 0.8 + 0.2 });
         }
 
         function drawBg() {
@@ -95,8 +115,8 @@
                 let endX = m.x - m.len * Math.cos(m.angle);
                 let endY = m.y - m.len * Math.sin(m.angle);
                 let grad = bgCtx.createLinearGradient(m.x, m.y, endX, endY);
-                grad.addColorStop(0, `rgba(255, 255, 255, ${m.alpha})`);
-                grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                grad.addColorStop(0, `rgba(0, 255, 255, ${m.alpha})`);
+                grad.addColorStop(1, 'rgba(0, 255, 255, 0)');
                 bgCtx.strokeStyle = grad;
                 bgCtx.lineWidth = 2;
                 bgCtx.moveTo(m.x, m.y);
@@ -109,8 +129,8 @@
                 if (m.x > w || m.y > h) {
                     m.x = Math.random() * w - w / 2;
                     m.y = -50;
-                    m.len = Math.random() * 100 + 50;
-                    m.speed = Math.random() * 10 + 5;
+                    m.len = Math.random() * 120 + 50;
+                    m.speed = Math.random() * 12 + 6;
                 }
             });
             requestAnimationFrame(drawBg);
@@ -134,7 +154,6 @@
             if (index === 2) initJump();
         }
 
-        // 只在液态玻璃导航栏上监听滑动
         const glassNav = document.getElementById('glassNav');
         let touchStartX = 0, touchEndX = 0;
         
@@ -144,11 +163,11 @@
         
         glassNav.addEventListener('touchend', e => {
             touchEndX = e.changedTouches[0].screenX;
-            if (touchStartX - touchEndX > 30) switchPage(currentPage + 1); // 往左滑
-            else if (touchEndX - touchStartX > 30) switchPage(currentPage - 1); // 往右滑
+            if (touchStartX - touchEndX > 30) switchPage(currentPage + 1);
+            else if (touchEndX - touchStartX > 30) switchPage(currentPage - 1);
         }, {passive: true});
 
-        // ================= 3. 贪吃蛇（穿墙 + 最高分） =================
+        // ================= 3. 贪吃蛇 =================
         const snakeCanvas = document.getElementById('snakeCanvas');
         const sCtx = snakeCanvas.getContext('2d');
         const gridSize = 15, tileCount = snakeCanvas.width / gridSize;
@@ -167,13 +186,9 @@
 
         function drawSnake() {
             const head = { x: snake[0].x + dx, y: snake[0].y + dy };
-            // 穿墙逻辑
-            if (head.x < 0) head.x = tileCount - 1;
-            else if (head.x >= tileCount) head.x = 0;
-            if (head.y < 0) head.y = tileCount - 1;
-            else if (head.y >= tileCount) head.y = 0;
+            if (head.x < 0) head.x = tileCount - 1; else if (head.x >= tileCount) head.x = 0;
+            if (head.y < 0) head.y = tileCount - 1; else if (head.y >= tileCount) head.y = 0;
 
-            // 撞自己
             for (let i = 0; i < snake.length; i++) {
                 if (head.x === snake[i].x && head.y === snake[i].y) return snakeOver();
             }
@@ -186,7 +201,7 @@
                 if (speed > 50) { speed -= 5; clearInterval(snakeLoop); snakeLoop = setInterval(drawSnake, speed); }
             } else snake.pop();
 
-            sCtx.fillStyle = 'rgba(0, 0, 0, 0.8)'; sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+            sCtx.fillStyle = 'rgba(0, 0, 0, 0.7)'; sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
             sCtx.shadowBlur = 10; sCtx.shadowColor = '#ff0055'; sCtx.fillStyle = '#ff0055';
             sCtx.beginPath(); sCtx.arc(food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2); sCtx.fill();
             sCtx.shadowBlur = 8; sCtx.shadowColor = '#00ffff';
@@ -222,13 +237,14 @@
         
         let player, platforms, isJumping, jumpForce, chargeStart, cameraX;
         
+        // 画布高度改为了320，所以Y坐标基线从370降到了270
         function initJump() {
             jumpScore = 0;
             document.getElementById('jumpScore').innerText = 0;
-            player = { x: 50, y: 350, w: 20, h: 20, vy: 0 };
+            player = { x: 50, y: 250, w: 20, h: 20, vy: 0 };
             platforms = [
-                { x: 0, y: 370, w: 100 },
-                { x: 200, y: 370, w: 80 }
+                { x: 0, y: 270, w: 100 },
+                { x: 200, y: 270, w: 80 }
             ];
             isJumping = false; jumpForce = 0; chargeStart = 0; cameraX = 0;
             drawJump();
@@ -240,19 +256,16 @@
             jCtx.save();
             jCtx.translate(-cameraX, 0);
 
-            // 画平台
             jCtx.fillStyle = '#302b63';
             jCtx.shadowBlur = 10; jCtx.shadowColor = '#0ff';
             platforms.forEach(p => {
-                jCtx.beginPath(); jCtx.roundRect(p.x, p.y, p.w, 30, 10); jCtx.fill();
+                jCtx.beginPath(); jCtx.roundRect(p.x, p.y, p.w, 20, 8); jCtx.fill();
             });
             
-            // 画玩家
             jCtx.fillStyle = '#fff';
             jCtx.shadowColor = '#f0f';
-            jCtx.beginPath(); jCtx.roundRect(player.x, player.y, player.w, player.h, 5); jCtx.fill();
+            jCtx.beginPath(); jCtx.roundRect(player.x, player.y, player.w, player.h, 4); jCtx.fill();
             
-            // 画蓄力条
             if (!isJumping && chargeStart > 0) {
                 let power = Math.min((Date.now() - chargeStart) / 10, 100);
                 jCtx.fillStyle = '#ff0055'; jCtx.shadowColor = '#ff0055';
@@ -271,7 +284,6 @@
             chargeStart = 0;
             jumpPlayer();
         }, {passive: false});
-        // 鼠标兼容
         jumpCanvas.addEventListener('mousedown', e => { chargeStart = Date.now(); });
         jumpCanvas.addEventListener('mouseup', e => {
             if (isJumping || chargeStart === 0) return;
@@ -289,12 +301,13 @@
             
             let jumpInterval = setInterval(() => {
                 player.x += vx;
-                player.y = 350 - Math.sin(((player.x - startX) / jumpDist) * Math.PI) * 150;
+                // 抛物线Y轴调整
+                player.y = 250 - Math.sin(((player.x - startX) / jumpDist) * Math.PI) * 120;
                 
                 if (player.x >= endX) {
                     clearInterval(jumpInterval);
                     player.x = endX;
-                    player.y = 350;
+                    player.y = 250;
                     checkLanding();
                 }
             }, 16);
@@ -309,12 +322,10 @@
                     document.getElementById('jumpScore').innerText = jumpScore;
                     if (jumpScore > jumpHigh) { jumpHigh = jumpScore; localStorage.setItem('jumpHigh', jumpHigh); document.getElementById('jumpHigh').innerText = jumpHigh; }
                     
-                    // 生成新平台
                     let lastP = platforms[platforms.length - 1];
                     let newW = Math.floor(Math.random() * 60) + 50;
-                    platforms.push({ x: lastP.x + lastP.w + Math.floor(Math.random() * 80) + 50, y: 370, w: newW });
+                    platforms.push({ x: lastP.x + lastP.w + Math.floor(Math.random() * 80) + 50, y: 270, w: newW });
                     
-                    // 镜头移动
                     if (platforms.length > 3) {
                         cameraX = platforms[0].x;
                         platforms.shift();
@@ -328,7 +339,6 @@
             isJumping = false;
         }
 
-        // 兼容 roundRect
         if (!CanvasRenderingContext2D.prototype.roundRect) {
             CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
                 if (w < 2 * r) r = w / 2; if (h < 2 * r) r = h / 2;
