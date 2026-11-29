@@ -8,7 +8,6 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', -apple-system, sans-serif; user-select: none; }
         body { 
             height: 100vh; overflow: hidden; 
-            /* 动态变色极光背景 */
             background: linear-gradient(-45deg, #0f0c29, #302b63, #8a2387, #24243e);
             background-size: 400% 400%;
             animation: bgAnim 10s ease infinite;
@@ -22,49 +21,74 @@
         #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
         
         .page-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; overflow: hidden; }
-        .page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-bottom: 100px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-bottom: 90px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .page.active { opacity: 1; pointer-events: auto; }
         
         h1 { font-size: 3.5rem; color: #fff; text-shadow: 0 0 10px #00f, 0 0 20px #0ff, 0 0 40px #0ff; letter-spacing: 5px; animation: textGlow 2s ease-in-out infinite alternate; }
         @keyframes textGlow { from { text-shadow: 0 0 10px #00f, 0 0 20px #0ff; } to { text-shadow: 0 0 20px #0ff, 0 0 40px #0ff, 0 0 60px #0ff; } }
         
-        /* 液态玻璃导航栏 */
-        .glass-nav { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; padding: 8px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 40px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); z-index: 100; touch-action: none; }
-        .nav-btn { background: transparent; border: none; color: rgba(255, 255, 255, 0.6); font-size: 1rem; padding: 12px 20px; border-radius: 30px; cursor: pointer; transition: all 0.2s ease; }
+        /* 液态玻璃导航栏，适应5个按钮 */
+        .glass-nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; padding: 8px 12px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 40px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); z-index: 100; touch-action: none; max-width: 95vw; overflow-x: auto; }
+        .glass-nav::-webkit-scrollbar { display: none; }
+        .nav-btn { background: transparent; border: none; color: rgba(255, 255, 255, 0.6); font-size: 0.9rem; padding: 10px 15px; border-radius: 30px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
         .nav-btn:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.2); }
         .nav-btn.active { background: rgba(255, 255, 255, 0.25); color: #fff; box-shadow: inset 0 0 10px rgba(255,255,255,0.2); text-shadow: 0 0 5px #fff; }
         
         .game-container { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-        .score-board { color: #fff; font-size: 1.2rem; letter-spacing: 2px; text-shadow: 0 0 5px #0ff; text-align: center; margin-bottom: 5px;}
+        .score-board { color: #fff; font-size: 1.1rem; letter-spacing: 1px; text-shadow: 0 0 5px #0ff; text-align: center; margin-bottom: 5px; }
         .score-board span { color: #ff0055; font-weight: bold; }
         
-        /* 画布自适应大小，防止超出屏幕 */
-        #snakeCanvas, #jumpCanvas { 
+        #snakeCanvas, #jumpCanvas, #planeCanvas { 
             background: rgba(0, 0, 0, 0.5); 
             border: 2px solid rgba(0, 255, 255, 0.4); 
             border-radius: 15px; 
             box-shadow: 0 0 20px rgba(0, 255, 255, 0.3); 
             touch-action: none; 
-            max-width: 90vw; 
-            max-height: 45vh; 
+            max-width: 92vw; 
+            max-height: 50vh; 
         }
         
-        .controls { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 50px); gap: 8px; margin-top: 10px;}
+        /* 按钮控制区 */
+        .controls { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 50px); gap: 8px; margin-top: 5px;}
         .ctrl-btn { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px; color: white; font-size: 1.2rem; display: flex; justify-content: center; align-items: center; cursor: pointer; }
         .ctrl-btn:active { background: rgba(0, 255, 255, 0.4); transform: scale(0.9); }
         .ctrl-up { grid-column: 2; } .ctrl-left { grid-column: 1; grid-row: 2; } .ctrl-down { grid-column: 2; grid-row: 2; } .ctrl-right { grid-column: 3; grid-row: 2; }
+
+        /* 扫雷专属样式 */
+        #minesweeperGrid { 
+            display: grid; 
+            grid-template-columns: repeat(9, 1fr); 
+            gap: 2px; 
+            background: rgba(0, 255, 255, 0.2); 
+            padding: 5px; 
+            border-radius: 10px; 
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+        .mine-cell { 
+            width: 9vw; height: 9vw; max-width: 32px; max-height: 32px;
+            background: rgba(255, 255, 255, 0.1); 
+            border-radius: 3px; 
+            display: flex; justify-content: center; align-items: center; 
+            font-weight: bold; font-size: 1rem; color: #fff; 
+            cursor: pointer;
+        }
+        .mine-cell.revealed { background: rgba(0, 0, 0, 0.6); }
+        .mine-cell.flagged { background: rgba(255, 0, 85, 0.5); }
+        .mine-cell.mine { background: rgba(255, 0, 0, 0.7); }
+        /* 数字颜色 */
+        .c1 { color: #00ffff; } .c2 { color: #00ff00; } .c3 { color: #ff0000; } .c4 { color: #0000ff; }
     </style>
 </head>
 <body>
     <canvas id="bg-canvas"></canvas>
 
     <div class="page-container">
-        <!-- 主页 -->
+        <!-- 0. 主页 -->
         <div id="page-home" class="page active">
             <h1>占脑</h1>
         </div>
 
-        <!-- 贪吃蛇 -->
+        <!-- 1. 贪吃蛇 -->
         <div id="page-snake" class="page">
             <div class="score-board">得分: <span id="snakeScore">0</span> | 最高: <span id="snakeHigh">0</span></div>
             <div class="game-container">
@@ -78,129 +102,121 @@
             </div>
         </div>
 
-        <!-- 跳一跳 -->
+        <!-- 2. 跳一跳 -->
         <div id="page-jump" class="page">
             <div class="score-board">得分: <span id="jumpScore">0</span> | 最高: <span id="jumpHigh">0</span></div>
             <div class="game-container">
-                <!-- 把高度从400降到了320，防止显示不全 -->
                 <canvas id="jumpCanvas" width="300" height="320"></canvas>
-                <div style="color:#a0a0a0; font-size: 0.9rem; margin-top:5px;">按住蓄力，松手跳跃</div>
+                <div style="color:#a0a0a0; font-size: 0.8rem;">按住蓄力，松手跳跃</div>
             </div>
+        </div>
+
+        <!-- 3. 打飞机 -->
+        <div id="page-plane" class="page">
+            <div class="score-board">得分: <span id="planeScore">0</span> | 最高: <span id="planeHigh">0</span></div>
+            <div class="game-container">
+                <canvas id="planeCanvas" width="300" height="400"></canvas>
+                <div style="color:#a0a0a0; font-size: 0.8rem;">手指按住屏幕拖动飞机</div>
+            </div>
+        </div>
+
+        <!-- 4. 扫雷 -->
+        <div id="page-mine" class="page">
+            <div class="score-board">剩余雷数: <span id="mineCount">10</span></div>
+            <div id="minesweeperGrid"></div>
+            <div style="color:#a0a0a0; font-size: 0.8rem; margin-top: 10px;">点击翻开 / 长按插旗</div>
         </div>
     </div>
 
     <nav class="glass-nav" id="glassNav">
-        <button id="btn-home" class="nav-btn active" onclick="switchPage(0)">主页</button>
-        <button id="btn-snake" class="nav-btn" onclick="switchPage(1)">贪吃蛇</button>
-        <button id="btn-jump" class="nav-btn" onclick="switchPage(2)">跳一跳</button>
+        <button class="nav-btn active" onclick="switchPage(0)">主页</button>
+        <button class="nav-btn" onclick="switchPage(1)">贪吃蛇</button>
+        <button class="nav-btn" onclick="switchPage(2)">跳一跳</button>
+        <button class="nav-btn" onclick="switchPage(3)">打飞机</button>
+        <button class="nav-btn" onclick="switchPage(4)">扫雷</button>
     </nav>
 
     <script>
-        // ================= 1. 背景流星特效 =================
+        // ================= 0. 全局状态与流星背景 =================
         const bgCanvas = document.getElementById('bg-canvas');
         const bgCtx = bgCanvas.getContext('2d');
         let w, h;
         function resizeBg() { w = bgCanvas.width = window.innerWidth; h = bgCanvas.height = window.innerHeight; }
         window.addEventListener('resize', resizeBg); resizeBg();
-
         const meteors = [];
-        for (let i = 0; i < 15; i++) {
-            meteors.push({ x: Math.random() * w, y: Math.random() * h, len: Math.random() * 120 + 50, speed: Math.random() * 12 + 6, angle: Math.PI / 4, alpha: Math.random() * 0.8 + 0.2 });
-        }
-
+        for (let i = 0; i < 15; i++) { meteors.push({ x: Math.random() * w, y: Math.random() * h, len: Math.random() * 120 + 50, speed: Math.random() * 12 + 6, angle: Math.PI / 4, alpha: Math.random() * 0.8 + 0.2 }); }
         function drawBg() {
             bgCtx.clearRect(0, 0, w, h);
             meteors.forEach(m => {
-                bgCtx.beginPath();
-                let endX = m.x - m.len * Math.cos(m.angle);
-                let endY = m.y - m.len * Math.sin(m.angle);
-                let grad = bgCtx.createLinearGradient(m.x, m.y, endX, endY);
-                grad.addColorStop(0, `rgba(0, 255, 255, ${m.alpha})`);
-                grad.addColorStop(1, 'rgba(0, 255, 255, 0)');
-                bgCtx.strokeStyle = grad;
-                bgCtx.lineWidth = 2;
-                bgCtx.moveTo(m.x, m.y);
-                bgCtx.lineTo(endX, endY);
-                bgCtx.stroke();
-
-                m.x += m.speed * Math.cos(m.angle);
-                m.y += m.speed * Math.sin(m.angle);
-
-                if (m.x > w || m.y > h) {
-                    m.x = Math.random() * w - w / 2;
-                    m.y = -50;
-                    m.len = Math.random() * 120 + 50;
-                    m.speed = Math.random() * 12 + 6;
-                }
+                bgCtx.beginPath(); let endX = m.x - m.len * Math.cos(m.angle); let endY = m.y - m.len * Math.sin(m.angle);
+                let grad = bgCtx.createLinearGradient(m.x, m.y, endX, endY); grad.addColorStop(0, `rgba(0, 255, 255, ${m.alpha})`); grad.addColorStop(1, 'rgba(0, 255, 255, 0)');
+                bgCtx.strokeStyle = grad; bgCtx.lineWidth = 2; bgCtx.moveTo(m.x, m.y); bgCtx.lineTo(endX, endY); bgCtx.stroke();
+                m.x += m.speed * Math.cos(m.angle); m.y += m.speed * Math.sin(m.angle);
+                if (m.x > w || m.y > h) { m.x = Math.random() * w - w / 2; m.y = -50; }
             });
             requestAnimationFrame(drawBg);
         }
         drawBg();
 
-        // ================= 2. 页面切换（按钮 + 玻璃栏滑动） =================
+        // ================= 1. 页面切换逻辑 =================
         let currentPage = 0;
         const pages = document.querySelectorAll('.page');
         const navBtns = document.querySelectorAll('.nav-btn');
+        let pageIntervals = { snake: null, plane: null }; // 记录定时器防止内存泄漏
 
         function switchPage(index) {
-            if (index < 0 || index > 2 || index === currentPage) return;
+            if (index < 0 || index > 4 || index === currentPage) return;
             pages.forEach(p => p.classList.remove('active'));
             navBtns.forEach(b => b.classList.remove('active'));
             pages[index].classList.add('active');
             navBtns[index].classList.add('active');
+            
+            // 离开页面清理定时器
+            clearInterval(pageIntervals.snake);
+            clearInterval(pageIntervals.plane);
+            
             currentPage = index;
             if (index === 1) startSnake();
-            else clearInterval(snakeLoop);
-            if (index === 2) initJump();
+            else if (index === 2) initJump();
+            else if (index === 3) startPlane();
+            else if (index === 4) initMine();
         }
 
         const glassNav = document.getElementById('glassNav');
         let touchStartX = 0, touchEndX = 0;
-        
-        glassNav.addEventListener('touchstart', e => {
-            touchStartX = e.changedTouches[0].screenX;
-        }, {passive: true});
-        
+        glassNav.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
         glassNav.addEventListener('touchend', e => {
             touchEndX = e.changedTouches[0].screenX;
             if (touchStartX - touchEndX > 30) switchPage(currentPage + 1);
             else if (touchEndX - touchStartX > 30) switchPage(currentPage - 1);
         }, {passive: true});
 
-        // ================= 3. 贪吃蛇 =================
+        // ================= 2. 贪吃蛇 =================
         const snakeCanvas = document.getElementById('snakeCanvas');
         const sCtx = snakeCanvas.getContext('2d');
         const gridSize = 15, tileCount = snakeCanvas.width / gridSize;
-        let snake, food, dx, dy, score, speed, snakeLoop;
+        let snake, food, dx, dy, score, speed;
         let snakeHigh = localStorage.getItem('snakeHigh') || 0;
         document.getElementById('snakeHigh').innerText = snakeHigh;
         let resetSnakeFlag = false;
 
         function startSnake() {
             snake = [{ x: 10, y: 10 }]; dx = 1; dy = 0; score = 0; speed = 150; resetSnakeFlag = false;
-            document.getElementById('snakeScore').innerText = score;
-            food = getRandomFood();
-            clearInterval(snakeLoop);
-            snakeLoop = setInterval(drawSnake, speed);
+            document.getElementById('snakeScore').innerText = score; food = getRandomFood();
+            clearInterval(pageIntervals.snake); pageIntervals.snake = setInterval(drawSnake, speed);
         }
-
         function drawSnake() {
             const head = { x: snake[0].x + dx, y: snake[0].y + dy };
             if (head.x < 0) head.x = tileCount - 1; else if (head.x >= tileCount) head.x = 0;
             if (head.y < 0) head.y = tileCount - 1; else if (head.y >= tileCount) head.y = 0;
-
-            for (let i = 0; i < snake.length; i++) {
-                if (head.x === snake[i].x && head.y === snake[i].y) return snakeOver();
-            }
+            for (let i = 0; i < snake.length; i++) { if (head.x === snake[i].x && head.y === snake[i].y) return snakeOver(); }
             snake.unshift(head);
             if (head.x === food.x && head.y === food.y) {
-                score += 10;
-                document.getElementById('snakeScore').innerText = score;
+                score += 10; document.getElementById('snakeScore').innerText = score;
                 if (score > snakeHigh) { snakeHigh = score; localStorage.setItem('snakeHigh', snakeHigh); document.getElementById('snakeHigh').innerText = snakeHigh; }
                 food = getRandomFood();
-                if (speed > 50) { speed -= 5; clearInterval(snakeLoop); snakeLoop = setInterval(drawSnake, speed); }
+                if (speed > 50) { speed -= 5; clearInterval(pageIntervals.snake); pageIntervals.snake = setInterval(drawSnake, speed); }
             } else snake.pop();
-
             sCtx.fillStyle = 'rgba(0, 0, 0, 0.7)'; sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
             sCtx.shadowBlur = 10; sCtx.shadowColor = '#ff0055'; sCtx.fillStyle = '#ff0055';
             sCtx.beginPath(); sCtx.arc(food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2); sCtx.fill();
@@ -211,7 +227,6 @@
             });
             sCtx.shadowBlur = 0;
         }
-
         function getRandomFood() { return { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) }; }
         window.snakeDir = function(dir) {
             if (resetSnakeFlag) { startSnake(); return; }
@@ -221,124 +236,262 @@
             if (dir === 'right' && dx === 0) { dx = 1; dy = 0; }
         }
         function snakeOver() {
-            clearInterval(snakeLoop); resetSnakeFlag = true;
+            clearInterval(pageIntervals.snake); resetSnakeFlag = true;
             sCtx.fillStyle = 'rgba(0, 0, 0, 0.8)'; sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
             sCtx.fillStyle = '#fff'; sCtx.font = '24px sans-serif'; sCtx.textAlign = 'center';
             sCtx.fillText('游戏结束', snakeCanvas.width/2, snakeCanvas.height/2 - 20);
-            sCtx.font = '16px sans-serif'; sCtx.fillStyle = '#00ffff';
-            sCtx.fillText('点方向键重新开始', snakeCanvas.width/2, snakeCanvas.height/2 + 20);
+            sCtx.font = '16px sans-serif'; sCtx.fillStyle = '#00ffff'; sCtx.fillText('点方向键重开', snakeCanvas.width/2, snakeCanvas.height/2 + 20);
         }
 
-        // ================= 4. 跳一跳 =================
+        // ================= 3. 跳一跳 =================
         const jumpCanvas = document.getElementById('jumpCanvas');
         const jCtx = jumpCanvas.getContext('2d');
         let jumpScore = 0, jumpHigh = localStorage.getItem('jumpHigh') || 0;
         document.getElementById('jumpHigh').innerText = jumpHigh;
-        
         let player, platforms, isJumping, jumpForce, chargeStart, cameraX;
         
-        // 画布高度改为了320，所以Y坐标基线从370降到了270
         function initJump() {
-            jumpScore = 0;
-            document.getElementById('jumpScore').innerText = 0;
+            jumpScore = 0; document.getElementById('jumpScore').innerText = 0;
             player = { x: 50, y: 250, w: 20, h: 20, vy: 0 };
-            platforms = [
-                { x: 0, y: 270, w: 100 },
-                { x: 200, y: 270, w: 80 }
-            ];
-            isJumping = false; jumpForce = 0; chargeStart = 0; cameraX = 0;
-            drawJump();
+            platforms = [ { x: 0, y: 270, w: 100 }, { x: 200, y: 270, w: 80 } ];
+            isJumping = false; jumpForce = 0; chargeStart = 0; cameraX = 0; drawJump();
         }
-
         let jumpLoop;
         function drawJump() {
             jCtx.clearRect(0, 0, jumpCanvas.width, jumpCanvas.height);
-            jCtx.save();
-            jCtx.translate(-cameraX, 0);
-
-            jCtx.fillStyle = '#302b63';
-            jCtx.shadowBlur = 10; jCtx.shadowColor = '#0ff';
-            platforms.forEach(p => {
-                jCtx.beginPath(); jCtx.roundRect(p.x, p.y, p.w, 20, 8); jCtx.fill();
-            });
-            
-            jCtx.fillStyle = '#fff';
-            jCtx.shadowColor = '#f0f';
+            jCtx.save(); jCtx.translate(-cameraX, 0);
+            jCtx.fillStyle = '#302b63'; jCtx.shadowBlur = 10; jCtx.shadowColor = '#0ff';
+            platforms.forEach(p => { jCtx.beginPath(); jCtx.roundRect(p.x, p.y, p.w, 20, 8); jCtx.fill(); });
+            jCtx.fillStyle = '#fff'; jCtx.shadowColor = '#f0f';
             jCtx.beginPath(); jCtx.roundRect(player.x, player.y, player.w, player.h, 4); jCtx.fill();
-            
             if (!isJumping && chargeStart > 0) {
                 let power = Math.min((Date.now() - chargeStart) / 10, 100);
                 jCtx.fillStyle = '#ff0055'; jCtx.shadowColor = '#ff0055';
                 jCtx.fillRect(player.x, player.y - 10, power / 2, 5);
             }
-
             jCtx.restore();
-            jumpLoop = requestAnimationFrame(drawJump);
+            if(currentPage === 2) jumpLoop = requestAnimationFrame(drawJump);
         }
-
         jumpCanvas.addEventListener('touchstart', e => { e.preventDefault(); chargeStart = Date.now(); }, {passive: false});
         jumpCanvas.addEventListener('touchend', e => {
-            e.preventDefault();
-            if (isJumping || chargeStart === 0) return;
-            jumpForce = Math.min((Date.now() - chargeStart) / 10, 100);
-            chargeStart = 0;
-            jumpPlayer();
+            e.preventDefault(); if (isJumping || chargeStart === 0) return;
+            jumpForce = Math.min((Date.now() - chargeStart) / 10, 100); chargeStart = 0; jumpPlayer();
         }, {passive: false});
         jumpCanvas.addEventListener('mousedown', e => { chargeStart = Date.now(); });
         jumpCanvas.addEventListener('mouseup', e => {
             if (isJumping || chargeStart === 0) return;
-            jumpForce = Math.min((Date.now() - chargeStart) / 10, 100);
-            chargeStart = 0;
-            jumpPlayer();
+            jumpForce = Math.min((Date.now() - chargeStart) / 10, 100); chargeStart = 0; jumpPlayer();
         });
-
         function jumpPlayer() {
-            isJumping = true;
-            let jumpDist = jumpForce * 3;
-            let startX = player.x;
-            let endX = player.x + jumpDist;
-            let vx = 3;
-            
+            isJumping = true; let jumpDist = jumpForce * 3; let startX = player.x; let endX = player.x + jumpDist; let vx = 3;
             let jumpInterval = setInterval(() => {
-                player.x += vx;
-                // 抛物线Y轴调整
-                player.y = 250 - Math.sin(((player.x - startX) / jumpDist) * Math.PI) * 120;
-                
-                if (player.x >= endX) {
-                    clearInterval(jumpInterval);
-                    player.x = endX;
-                    player.y = 250;
-                    checkLanding();
-                }
+                player.x += vx; player.y = 250 - Math.sin(((player.x - startX) / jumpDist) * Math.PI) * 120;
+                if (player.x >= endX) { clearInterval(jumpInterval); player.x = endX; player.y = 250; checkLanding(); }
             }, 16);
         }
-
         function checkLanding() {
             let landed = false;
-            platforms.forEach((p, index) => {
+            platforms.forEach((p) => {
                 if (player.x + player.w > p.x && player.x < p.x + p.w) {
-                    landed = true;
-                    jumpScore++;
-                    document.getElementById('jumpScore').innerText = jumpScore;
+                    landed = true; jumpScore++; document.getElementById('jumpScore').innerText = jumpScore;
                     if (jumpScore > jumpHigh) { jumpHigh = jumpScore; localStorage.setItem('jumpHigh', jumpHigh); document.getElementById('jumpHigh').innerText = jumpHigh; }
-                    
-                    let lastP = platforms[platforms.length - 1];
-                    let newW = Math.floor(Math.random() * 60) + 50;
+                    let lastP = platforms[platforms.length - 1]; let newW = Math.floor(Math.random() * 60) + 50;
                     platforms.push({ x: lastP.x + lastP.w + Math.floor(Math.random() * 80) + 50, y: 270, w: newW });
-                    
-                    if (platforms.length > 3) {
-                        cameraX = platforms[0].x;
-                        platforms.shift();
-                    }
+                    if (platforms.length > 3) { cameraX = platforms[0].x; platforms.shift(); }
                 }
             });
-            if (!landed) {
-                alert("跳过头了！游戏结束。得分：" + jumpScore);
-                initJump();
-            }
+            if (!landed) { alert("跳过头了！得分：" + jumpScore); initJump(); }
             isJumping = false;
         }
 
+        // ================= 4. 打飞机 =================
+        const planeCanvas = document.getElementById('planeCanvas');
+        const pCtx = planeCanvas.getContext('2d');
+        let pScore = 0, planeHigh = localStorage.getItem('planeHigh') || 0;
+        document.getElementById('planeHigh').innerText = planeHigh;
+        let myPlane, bullets, enemies, planeFrame, planeScoreElem;
+        
+        function startPlane() {
+            pScore = 0; document.getElementById('planeScore').innerText = pScore;
+            myPlane = { x: planeCanvas.width / 2 - 15, y: planeCanvas.height - 50, w: 30, h: 30, speed: 7 };
+            bullets = []; enemies = [];
+            clearInterval(pageIntervals.plane);
+            pageIntervals.plane = setInterval(updatePlane, 1000/60);
+        }
+        
+        planeCanvas.addEventListener('touchmove', e => {
+            e.preventDefault();
+            let rect = planeCanvas.getBoundingClientRect();
+            let touchX = e.touches[0].clientX - rect.left;
+            myPlane.x = touchX - myPlane.w / 2;
+            if(myPlane.x < 0) myPlane.x = 0; if(myPlane.x > planeCanvas.width - myPlane.w) myPlane.x = planeCanvas.width - myPlane.w;
+        }, {passive: false});
+
+        function updatePlane() {
+            pCtx.fillStyle = 'rgba(0, 0, 0, 0.6)'; pCtx.fillRect(0, 0, planeCanvas.width, planeCanvas.height);
+            
+            // 自动开火
+            if(Math.random() < 0.2) bullets.push({ x: myPlane.x + myPlane.w/2 - 2, y: myPlane.y, w: 4, h: 10 });
+            
+            // 画子弹
+            pCtx.fillStyle = '#00ffff'; pCtx.shadowBlur = 10; pCtx.shadowColor = '#0ff';
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                bullets[i].y -= 8; pCtx.fillRect(bullets[i].x, bullets[i].y, bullets[i].w, bullets[i].h);
+                if (bullets[i].y < 0) bullets.splice(i, 1);
+            }
+            
+            // 生成敌机
+            if (Math.random() < 0.03) enemies.push({ x: Math.random() * (planeCanvas.width - 30), y: -30, w: 30, h: 30, speed: Math.random() * 2 + 2 });
+            
+            // 画敌机与碰撞检测
+            pCtx.fillStyle = '#ff0055'; pCtx.shadowColor = '#ff0055';
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                enemies[i].y += enemies[i].speed;
+                pCtx.beginPath(); pCtx.moveTo(enemies[i].x + 15, enemies[i].y); pCtx.lineTo(enemies[i].x, enemies[i].y + 30); pCtx.lineTo(enemies[i].x + 30, enemies[i].y + 30); pCtx.fill();
+                
+                // 子弹击中敌机
+                for (let j = bullets.length - 1; j >= 0; j--) {
+                    if (bullets[j].x < enemies[i].x + 30 && bullets[j].x + bullets[j].w > enemies[i].x && bullets[j].y < enemies[i].y + 30 && bullets[j].y + bullets[j].h > enemies[i].y) {
+                        enemies.splice(i, 1); bullets.splice(j, 1); pScore += 10; document.getElementById('planeScore').innerText = pScore;
+                        if (pScore > planeHigh) { planeHigh = pScore; localStorage.setItem('planeHigh', planeHigh); document.getElementById('planeHigh').innerText = planeHigh; }
+                        break;
+                    }
+                }
+                // 敌机飞出或撞机
+                if (enemies[i] && (enemies[i].y > planeCanvas.height || (myPlane.x < enemies[i].x + 30 && myPlane.x + myPlane.w > enemies[i].x && myPlane.y < enemies[i].y + 30 && myPlane.y + myPlane.h > enemies[i].y))) {
+                    if (enemies[i].y > planeCanvas.height) enemies.splice(i, 1);
+                    else return planeOver();
+                }
+            }
+            
+            // 画我的飞机
+            pCtx.fillStyle = '#fff'; pCtx.shadowColor = '#fff';
+            pCtx.beginPath(); pCtx.moveTo(myPlane.x + 15, myPlane.y); pCtx.lineTo(myPlane.x, myPlane.y + 30); pCtx.lineTo(myPlane.x + 30, myPlane.y + 30); pCtx.fill();
+            pCtx.shadowBlur = 0;
+        }
+        function planeOver() {
+            clearInterval(pageIntervals.plane);
+            pCtx.fillStyle = 'rgba(0, 0, 0, 0.8)'; pCtx.fillRect(0, 0, planeCanvas.width, planeCanvas.height);
+            pCtx.fillStyle = '#fff'; pCtx.font = '24px sans-serif'; pCtx.textAlign = 'center';
+            pCtx.fillText('飞机坠毁', planeCanvas.width/2, planeCanvas.height/2 - 20);
+            pCtx.font = '16px sans-serif'; pCtx.fillStyle = '#00ffff'; pCtx.fillText('点击重开', planeCanvas.width/2, planeCanvas.height/2 + 20);
+            planeCanvas.addEventListener('touchstart', () => { if(currentPage === 3) startPlane(); }, {once: true});
+            planeCanvas.addEventListener('mousedown', () => { if(currentPage === 3) startPlane(); }, {once: true});
+        }
+
+        // ================= 5. 扫雷 =================
+        let mineGrid = [], mineRevealedCount = 0, mineTotal = 9 * 9, mineCount = 10;
+        let mineFlags = 0, mineGameOver = false;
+        const gridContainer = document.getElementById('minesweeperGrid');
+
+        function initMine() {
+            gridContainer.innerHTML = '';
+            mineGrid = []; mineRevealedCount = 0; mineFlags = 0; mineGameOver = false; mineCount = 10;
+            document.getElementById('mineCount').innerText = mineCount;
+            
+            for (let i = 0; i < mineTotal; i++) {
+                mineGrid.push({ isMine: false, revealed: false, flagged: false, count: 0, el: null });
+            }
+            // 生成雷
+            let minesPlaced = 0;
+            while (minesPlaced < mineCount) {
+                let idx = Math.floor(Math.random() * mineTotal);
+                if (!mineGrid[idx].isMine) { mineGrid[idx].isMine = true; minesPlaced++; }
+            }
+            // 计算周围雷数
+            for (let i = 0; i < mineTotal; i++) {
+                if (mineGrid[i].isMine) continue;
+                let count = 0;
+                const neighbors = getNeighbors(i);
+                neighbors.forEach(n => { if (n !== -1 && mineGrid[n].isMine) count++; });
+                mineGrid[i].count = count;
+            }
+            // 渲染 DOM
+            for (let i = 0; i < mineTotal; i++) {
+                let cell = document.createElement('div');
+                cell.className = 'mine-cell';
+                cell.dataset.index = i;
+                cell.addEventListener('click', () => handleCellClick(i));
+                
+                // 长按插旗
+                let timer;
+                cell.addEventListener('touchstart', (e) => {
+                    timer = setTimeout(() => { handleRightClick(e, i); }, 400);
+                }, {passive: true});
+                cell.addEventListener('touchend', () => clearTimeout(timer));
+                cell.addEventListener('touchmove', () => clearTimeout(timer));
+                cell.addEventListener('contextmenu', (e) => handleRightClick(e, i));
+                
+                mineGrid[i].el = cell;
+                gridContainer.appendChild(cell);
+            }
+        }
+
+        function getNeighbors(index) {
+            let row = Math.floor(index / 9), col = index % 9;
+            let res = [];
+            for (let r = -1; r <= 1; r++) {
+                for (let c = -1; c <= 1; c++) {
+                    if (r === 0 && c === 0) continue;
+                    let newRow = row + r, newCol = col + c;
+                    if (newRow >= 0 && newRow < 9 && newCol >= 0 && newCol < 9) res.push(newRow * 9 + newCol);
+                }
+            }
+            return res;
+        }
+
+        function handleCellClick(index) {
+            if (mineGameOver || mineGrid[index].revealed || mineGrid[index].flagged) return;
+            if (mineGrid[index].isMine) return gameOverMine(index);
+            
+            // BFS 泛洪算法展开空白
+            let queue = [index];
+            while (queue.length > 0) {
+                let cur = queue.shift();
+                if (mineGrid[cur].revealed || mineGrid[cur].flagged) continue;
+                mineGrid[cur].revealed = true; mineRevealedCount++;
+                mineGrid[cur].el.classList.add('revealed');
+                if (mineGrid[cur].count > 0) {
+                    mineGrid[cur].el.innerText = mineGrid[cur].count;
+                    mineGrid[cur].el.classList.add('c' + mineGrid[cur].count);
+                } else {
+                    getNeighbors(cur).forEach(n => { if (!mineGrid[n].revealed) queue.push(n); });
+                }
+            }
+            checkWin();
+        }
+
+        function handleRightClick(e, index) {
+            e.preventDefault();
+            if (mineGameOver || mineGrid[index].revealed) return;
+            if (!mineGrid[index].flagged) {
+                if (mineFlags >= mineCount) return;
+                mineGrid[index].flagged = true; mineGrid[index].el.innerText = '🚩'; mineGrid[index].el.classList.add('flagged'); mineFlags++;
+            } else {
+                mineGrid[index].flagged = false; mineGrid[index].el.innerText = ''; mineGrid[index].el.classList.remove('flagged'); mineFlags--;
+            }
+            document.getElementById('mineCount').innerText = mineCount - mineFlags;
+        }
+
+        function gameOverMine(hitIndex) {
+            mineGameOver = true;
+            for (let i = 0; i < mineTotal; i++) {
+                if (mineGrid[i].isMine) {
+                    mineGrid[i].el.innerText = '💣'; mineGrid[i].el.classList.add('mine');
+                    if (i === hitIndex) mineGrid[i].el.style.background = '#f00';
+                }
+            }
+            setTimeout(() => { alert('踩雷了！游戏结束'); }, 100);
+        }
+
+        function checkWin() {
+            if (mineRevealedCount === mineTotal - mineCount) {
+                mineGameOver = true;
+                setTimeout(() => { alert('牛啊！扫雷成功！'); }, 100);
+            }
+        }
+
+        // 兼容 roundRect
         if (!CanvasRenderingContext2D.prototype.roundRect) {
             CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
                 if (w < 2 * r) r = w / 2; if (h < 2 * r) r = h / 2;
