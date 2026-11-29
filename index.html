@@ -24,17 +24,44 @@
         .page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-bottom: 90px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .page.active { opacity: 1; pointer-events: auto; }
         
-        h1 { font-size: 1.8rem; color: #fff; text-shadow: 0 0 10px #00f, 0 0 20px #0ff, 0 0 40px #0ff; letter-spacing: 2px; animation: textGlow 2s ease-in-out infinite alternate; text-align: center; line-height: 1.4; padding: 0 15px; word-break: break-all; }
+        /* 正常标题状态 */
+        h1 { 
+            font-size: 1.8rem; color: #fff; 
+            text-shadow: 0 0 10px #00f, 0 0 20px #0ff, 0 0 40px #0ff; 
+            letter-spacing: 2px; animation: textGlow 2s ease-in-out infinite alternate; 
+            text-align: center; line-height: 1.4; padding: 0 15px; word-break: break-all;
+            transition: all 0.5s ease;
+            cursor: pointer; /* 提示可以点 */
+        }
         @keyframes textGlow { from { text-shadow: 0 0 10px #00f, 0 0 20px #0ff; } to { text-shadow: 0 0 20px #0ff, 0 0 40px #0ff, 0 0 60px #0ff; } }
-        
-        /* 密钥输入框样式 */
-        .cheat-panel { margin-top: 30px; display: flex; gap: 10px; align-items: center; background: rgba(0, 0, 0, 0.4); padding: 10px 20px; border-radius: 30px; border: 1px solid rgba(0, 255, 255, 0.3); }
-        .cheat-panel input { background: transparent; border: none; border-bottom: 2px solid #00ffff; color: #fff; padding: 5px 10px; outline: none; width: 120px; text-align: center; font-size: 1.1rem; letter-spacing: 2px; }
-        .cheat-panel input::placeholder { color: rgba(255, 255, 255, 0.4); font-size: 0.9rem; letter-spacing: 0; }
-        .cheat-panel button { background: rgba(0, 255, 255, 0.2); border: 1px solid #00ffff; color: #00ffff; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        .cheat-panel button:active { background: #00ffff; color: #000; box-shadow: 0 0 10px #0ff; }
-        .cheat-active-text { color: #00ff00; text-shadow: 0 0 10px #00ff00; font-weight: bold; font-size: 1.1rem; margin-top: 30px; }
-        
+
+        /* 外挂觉醒后的标题状态（变大、上下摇动、彩虹发光） */
+        .hacked-title {
+            font-size: 3rem !important;
+            animation: shakeText 0.4s infinite, rainbowGlow 1.5s infinite linear !important;
+        }
+        @keyframes shakeText {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-12px) rotate(-4deg); }
+            75% { transform: translateY(12px) rotate(4deg); }
+        }
+        @keyframes rainbowGlow {
+            0% { color: #ff0000; text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000; }
+            20% { color: #ffff00; text-shadow: 0 0 20px #ffff00, 0 0 40px #ffff00; }
+            40% { color: #00ff00; text-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00; }
+            60% { color: #00ffff; text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff; }
+            80% { color: #0000ff; text-shadow: 0 0 20px #0000ff, 0 0 40px #0000ff; }
+            100% { color: #ff00ff; text-shadow: 0 0 20px #ff00ff, 0 0 40px #ff00ff; }
+        }
+
+        /* 隐秘输入弹窗 */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 999; }
+        .modal-content { background: rgba(20, 20, 30, 0.95); border: 1px solid #00ffff; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 0 30px rgba(0, 255, 255, 0.4); width: 80%; max-width: 300px; }
+        .modal-content p { color: #fff; margin-bottom: 20px; font-size: 1.1rem; letter-spacing: 2px; }
+        .modal-content input { background: transparent; border: none; border-bottom: 2px solid #00ffff; color: #00ffff; padding: 10px; font-size: 1.2rem; text-align: center; outline: none; width: 80%; margin-bottom: 25px; letter-spacing: 5px;}
+        .modal-content button { background: #00ffff; border: none; padding: 10px 25px; border-radius: 20px; color: #000; font-weight: bold; cursor: pointer; margin: 0 10px; font-size: 1rem; }
+        .modal-content button.cancel { background: transparent; color: #aaa; border: 1px solid #aaa; }
+
         /* 仿小米运动健康液态玻璃导航栏 */
         .glass-nav { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); display: flex; gap: 0; padding: 5px 10px; background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 50px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5); z-index: 100; touch-action: none; max-width: 95vw; overflow-x: auto; }
         .glass-nav::-webkit-scrollbar { display: none; }
@@ -72,12 +99,8 @@
     <div class="page-container">
         <!-- 0. 主页 -->
         <div id="page-home" class="page active">
-            <h1>占脑 × deepseek 联合开发</h1>
-            <div class="cheat-panel" id="cheatPanel">
-                <input type="text" id="cheatCode" placeholder="输入密钥...">
-                <button onclick="unlockCheat()">解锁</button>
-            </div>
-            <div class="cheat-active-text" id="cheatActiveMsg" style="display: none;">✨ 外挂模式已激活 ✨</div>
+            <!-- 连续点击这里 5 次触发输入框 -->
+            <h1 id="mainTitle">占脑 × deepseek 联合开发</h1>
         </div>
 
         <!-- 1. 贪吃蛇 -->
@@ -120,42 +143,70 @@
         </div>
     </div>
 
+    <!-- 隐秘输入弹窗 -->
+    <div id="cheatModal" class="modal-overlay">
+        <div class="modal-content">
+            <p>请输入外挂密钥</p>
+            <input type="text" id="secretCode" placeholder="···">
+            <div>
+                <button class="cancel" onclick="document.getElementById('cheatModal').style.display='none'">取消</button>
+                <button onclick="verifyCode()">解锁</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 导航栏 -->
     <nav class="glass-nav" id="glassNav">
-        <button class="nav-btn active" onclick="switchPage(0)"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span class="text">主页</span></button>
-        <button class="nav-btn" onclick="switchPage(1)"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8" cy="8" r="2" fill="currentColor"></circle><circle cx="16" cy="16" r="2" fill="currentColor"></circle></svg><span class="text">贪吃蛇</span></button>
-        <button class="nav-btn" onclick="switchPage(2)"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M12 19V5M5 12l7-7 7 7"></path></svg><span class="text">跳一跳</span></button>
-        <button class="nav-btn" onclick="switchPage(3)"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg><span class="text">打飞机</span></button>
-        <button class="nav-btn" onclick="switchPage(4)"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><circle cx="12" cy="12" r="8" fill="currentColor"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg><span class="text">扫雷</span></button>
+        <button class="nav-btn active" data-index="0"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span class="text">主页</span></button>
+        <button class="nav-btn" data-index="1"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8" cy="8" r="2" fill="currentColor"></circle><circle cx="16" cy="16" r="2" fill="currentColor"></circle></svg><span class="text">贪吃蛇</span></button>
+        <button class="nav-btn" data-index="2"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M12 19V5M5 12l7-7 7 7"></path></svg><span class="text">跳一跳</span></button>
+        <button class="nav-btn" data-index="3"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg><span class="text">打飞机</span></button>
+        <button class="nav-btn" data-index="4"><svg viewBox="0 0 24 24" stroke-width="2" fill="none"><circle cx="12" cy="12" r="8" fill="currentColor"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg><span class="text">扫雷</span></button>
     </nav>
 
     <script>
-        // ================= 外挂核心逻辑 =================
+        // ================= 外挂与隐秘入口逻辑 =================
         let isCheatMode = localStorage.getItem('cheatMode') === 'true';
-        function updateCheatUI() {
+        
+        function applyCheatUI() {
+            let title = document.getElementById('mainTitle');
             if (isCheatMode) {
-                document.getElementById('cheatPanel').style.display = 'none';
-                document.getElementById('cheatActiveMsg').style.display = 'block';
+                title.classList.add('hacked-title');
             } else {
-                document.getElementById('cheatPanel').style.display = 'flex';
-                document.getElementById('cheatActiveMsg').style.display = 'none';
+                title.classList.remove('hacked-title');
             }
         }
-        updateCheatUI();
+        applyCheatUI();
 
-        function unlockCheat() {
-            let code = document.getElementById('cheatCode').value;
+        // 连续点击 5 次触发
+        let clickCount = 0;
+        let clickTimer;
+        document.getElementById('mainTitle').addEventListener('click', () => {
+            clickCount++;
+            if (clickCount >= 5) {
+                clickCount = 0;
+                document.getElementById('secretCode').value = '';
+                document.getElementById('cheatModal').style.display = 'flex';
+            }
+            clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => { clickCount = 0; }, 2000); // 2秒不点就重置
+        });
+
+        function verifyCode() {
+            let code = document.getElementById('secretCode').value;
             if (code === '123') {
                 isCheatMode = true;
                 localStorage.setItem('cheatMode', 'true');
-                updateCheatUI();
-                alert('外挂模式已成功激活！');
+                document.getElementById('cheatModal').style.display = 'none';
+                applyCheatUI();
+                // 如果当前在其他页面，重新初始化以应用外挂
+                if(currentPage === 4) initMine(); 
             } else {
                 alert('密钥错误！');
             }
         }
 
-        // ================= 0. 背景流星特效 =================
+        // ================= 背景流星特效 =================
         const bgCanvas = document.getElementById('bg-canvas');
         const bgCtx = bgCanvas.getContext('2d');
         let w, h;
@@ -176,7 +227,7 @@
         }
         drawBg();
 
-        // ================= 1. 页面切换逻辑 =================
+        // ================= 页面切换与导航栏（修复点击冲突） =================
         let currentPage = 0;
         const pages = document.querySelectorAll('.page');
         const navBtns = document.querySelectorAll('.nav-btn');
@@ -198,12 +249,33 @@
         }
 
         const glassNav = document.getElementById('glassNav');
-        let touchStartX = 0, touchEndX = 0;
-        glassNav.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+        let touchStartX = 0, touchStartY = 0, touchStartTarget = null;
+
+        glassNav.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+            touchStartTarget = e.target.closest('.nav-btn');
+        }, {passive: true});
+
         glassNav.addEventListener('touchend', e => {
-            touchEndX = e.changedTouches[0].screenX;
-            if (touchStartX - touchEndX > 30) switchPage(currentPage + 1);
-            else if (touchEndX - touchStartX > 30) switchPage(currentPage - 1);
+            let touchEndX = e.changedTouches[0].screenX;
+            let touchEndY = e.changedTouches[0].screenY;
+            let dx = touchStartX - touchEndX;
+            let dy = touchStartY - touchEndY;
+
+            // 判定：位移很小 -> 点击按钮
+            if (Math.abs(dx) < 30 && Math.abs(dy) < 30) {
+                if (touchStartTarget) {
+                    let index = parseInt(touchStartTarget.dataset.index);
+                    switchPage(index);
+                }
+            } 
+            // 判定：横向位移大 -> 滑动切换
+            else if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 30) {
+                if (dx > 30) switchPage(currentPage + 1);
+                else if (dx < -30) switchPage(currentPage - 1);
+            }
+            touchStartTarget = null;
         }, {passive: true});
 
         // ================= 2. 贪吃蛇 =================
@@ -225,14 +297,14 @@
             if (head.x < 0) head.x = tileCount - 1; else if (head.x >= tileCount) head.x = 0;
             if (head.y < 0) head.y = tileCount - 1; else if (head.y >= tileCount) head.y = 0;
             
-            // 外挂判定：如果开了外挂，撞到自己不死
+            // 外挂判定：撞自己不死
             if (!isCheatMode) {
                 for (let i = 0; i < snake.length; i++) { if (head.x === snake[i].x && head.y === snake[i].y) return snakeOver(); }
             }
             
             snake.unshift(head);
             if (head.x === food.x && head.y === food.y) {
-                score += isCheatMode ? 50 : 10; // 外挂加分翻5倍
+                score += isCheatMode ? 50 : 10; // 外挂 5倍分
                 document.getElementById('snakeScore').innerText = score;
                 if (score > snakeHigh) { snakeHigh = score; localStorage.setItem('snakeHigh', snakeHigh); document.getElementById('snakeHigh').innerText = snakeHigh; }
                 food = getRandomFood();
@@ -241,7 +313,7 @@
             sCtx.fillStyle = 'rgba(0, 0, 0, 0.7)'; sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
             sCtx.shadowBlur = 10; sCtx.shadowColor = '#ff0055'; sCtx.fillStyle = '#ff0055';
             sCtx.beginPath(); sCtx.arc(food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2); sCtx.fill();
-            sCtx.shadowBlur = 8; sCtx.shadowColor = isCheatMode ? '#ffff00' : '#00ffff'; // 外挂变色
+            sCtx.shadowBlur = 8; sCtx.shadowColor = isCheatMode ? '#ffff00' : '#00ffff';
             snake.forEach((part, index) => {
                 sCtx.fillStyle = index === 0 ? '#ffffff' : (isCheatMode ? '#ffff00' : '#00ffff');
                 sCtx.beginPath(); sCtx.roundRect(part.x * gridSize + 1, part.y * gridSize + 1, gridSize - 2, gridSize - 2, 4); sCtx.fill();
@@ -322,7 +394,7 @@
                 }
             });
             
-            // 外挂判定：如果没踩中，强行生成平台接住
+            // 外挂：悬空生成平台
             if (!landed) {
                 if (isCheatMode) {
                     platforms.push({ x: player.x - 20, y: 270, w: 60 });
@@ -388,22 +460,18 @@
                         break;
                     }
                 }
-                // 碰撞判定
+                // 外挂：无敌撞机自爆
                 if (enemies[i] && (enemies[i].y > planeCanvas.height || (myPlane.x < enemies[i].x + 30 && myPlane.x + myPlane.w > enemies[i].x && myPlane.y < enemies[i].y + 30 && myPlane.y + myPlane.h > enemies[i].y))) {
                     if (enemies[i].y > planeCanvas.height) {
                         enemies.splice(i, 1);
                     } else {
-                        if (isCheatMode) {
-                            // 外挂：敌机自爆
-                            enemies.splice(i, 1);
-                        } else {
-                            return planeOver();
-                        }
+                        if (isCheatMode) { enemies.splice(i, 1); } 
+                        else { return planeOver(); }
                     }
                 }
             }
             
-            pCtx.fillStyle = isCheatMode ? '#ffff00' : '#fff'; // 外挂变金飞机
+            pCtx.fillStyle = isCheatMode ? '#ffff00' : '#fff';
             pCtx.shadowColor = '#fff';
             pCtx.beginPath(); pCtx.moveTo(myPlane.x + 15, myPlane.y); pCtx.lineTo(myPlane.x, myPlane.y + 30); pCtx.lineTo(myPlane.x + 30, myPlane.y + 30); pCtx.fill();
             pCtx.shadowBlur = 0;
@@ -432,59 +500,4 @@
                 mineGrid.push({ isMine: false, revealed: false, flagged: false, count: 0, el: null });
             }
             let minesPlaced = 0;
-            while (minesPlaced < mineCount) {
-                let idx = Math.floor(Math.random() * mineTotal);
-                if (!mineGrid[idx].isMine) { mineGrid[idx].isMine = true; minesPlaced++; }
-            }
-            for (let i = 0; i < mineTotal; i++) {
-                if (mineGrid[i].isMine) continue;
-                let count = 0;
-                const neighbors = getNeighbors(i);
-                neighbors.forEach(n => { if (n !== -1 && mineGrid[n].isMine) count++; });
-                mineGrid[i].count = count;
-            }
-            for (let i = 0; i < mineTotal; i++) {
-                let cell = document.createElement('div');
-                cell.className = 'mine-cell';
-                cell.dataset.index = i;
-                
-                // 外挂：直接透视显示雷的位置
-                if (isCheatMode && mineGrid[i].isMine) {
-                    cell.classList.add('cheat-show');
-                }
-                
-                cell.addEventListener('click', () => handleCellClick(i));
-                let timer;
-                cell.addEventListener('touchstart', (e) => {
-                    timer = setTimeout(() => { handleRightClick(e, i); }, 400);
-                }, {passive: true});
-                cell.addEventListener('touchend', () => clearTimeout(timer));
-                cell.addEventListener('touchmove', () => clearTimeout(timer));
-                cell.addEventListener('contextmenu', (e) => handleRightClick(e, i));
-                mineGrid[i].el = cell;
-                gridContainer.appendChild(cell);
-            }
-        }
-
-        function getNeighbors(index) {
-            let row = Math.floor(index / 9), col = index % 9;
-            let res = [];
-            for (let r = -1; r <= 1; r++) {
-                for (let c = -1; c <= 1; c++) {
-                    if (r === 0 && c === 0) continue;
-                    let newRow = row + r, newCol = col + c;
-                    if (newRow >= 0 && newRow < 9 && newCol >= 0 && newCol < 9) res.push(newRow * 9 + newCol);
-                }
-            }
-            return res;
-        }
-
-        function handleCellClick(index) {
-            if (mineGameOver || mineGrid[index].revealed || mineGrid[index].flagged) return;
-            if (mineGrid[index].isMine) return gameOverMine(index);
-            
-            let queue = [index];
-            while (queue.length > 0) {
-                let cur = queue.shift();
-                if (mineGrid[cur].revealed || mineGrid[cur].flagged) continue;
-                mineGrid[cur]
+           
